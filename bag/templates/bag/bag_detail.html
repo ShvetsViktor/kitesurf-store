@@ -178,9 +178,15 @@
     >
         Continue Shopping
     </a>
-    <a href="{% url 'checkout' %}" class="btn btn-primary btn-lg mt-4">
-        Proceed to Checkout
-    </a>
+
+    {% if items and not bag_error %}
+        <a
+            href="{% url 'checkout' %}"
+            class="btn btn-primary btn-lg mt-4"
+        >
+            Proceed to Checkout
+        </a>
+    {% endif %}
 </section>
 {% endblock %}
 

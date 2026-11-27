@@ -688,6 +688,44 @@ class ShoppingBagTests(TestCase):
             f'href="{reverse("bag_detail")}"'
         )
 
+    def test_checkout_link_hidden_for_empty_bag(self):
+        """Verify checkout is hidden when the shopping bag is empty."""
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(
+            response,
+            f'href="{reverse("checkout")}"',
+        )
+
+    def test_checkout_link_visible_for_valid_bag(self):
+        """Verify checkout is available when the bag contains valid items."""
+        session = self.client.session
+        session["bag"] = {str(self.active_product.pk): 1}
+        session.save()
+
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("checkout")}"',
+        )
+
+    def test_checkout_link_hidden_for_unavailable_product(self):
+        """Verify checkout is hidden when a product becomes unavailable."""
+        session = self.client.session
+        session["bag"] = {str(self.out_of_stock_product.pk): 1}
+        session.save()
+
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(
+            response,
+            f'href="{reverse("checkout")}"',
+        )
+
 
 class ShoppingBagHeaderTests(TestCase):
     """Test shopping bag item count in the shared header."""
