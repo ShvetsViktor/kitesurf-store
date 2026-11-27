@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
 from accounts.models import CustomerProfile
 from checkout.models import Order, OrderItem
@@ -93,3 +94,79 @@ class OrderModelTests(TestCase):
 
         self.assertEqual(item.product_name, "Original Kite")
         self.assertEqual(item.price, Decimal("450.00"))
+
+
+class CheckoutCancellationTests(TestCase):
+    """Test behaviour when a customer returns from cancelled Stripe Checkout."""
+
+    def setUp(self):
+        """Create a product and pending order for cancellation tests."""
+        category = Category.objects.create(
+            name="Kites",
+            slug="kites",
+        )
+
+        self.product = Product.objects.create(
+            category=category,
+            sku="CANCEL-KITE-001",
+            name="Cancellation Test Kite",
+            description="Test product",
+            price=Decimal("250.00"),
+            stock=5,
+        )
+
+        self.order = Order.objects.create(
+            order_number="CANCEL-TEST-001",
+            full_name="Test Customer",
+            email="customer@example.com",
+            address_line_1="10 Test Street",
+            city="Manchester",
+            postcode="M1 1AA",
+            order_total=Decimal("250.00"),
+            delivery_cost=Decimal("0.00"),
+            grand_total=Decimal("250.00"),
+        )
+
+        OrderItem.objects.create(
+            order=self.order,
+            product=self.product,
+            product_name=self.product.name,
+            quantity=1,
+            price=self.product.price,
+        )
+
+        session = self.client.session
+        session["bag"] = {str(self.product.pk): 1}
+        session.save()
+
+    def test_checkout_cancel_displays_message(self):
+        """Cancellation page explains that payment was not confirmed."""
+        response = self.client.get(reverse("checkout_cancel"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Payment Cancelled")
+        self.assertContains(response, "No payment has been confirmed.")
+
+    def test_checkout_cancel_preserves_bag(self):
+        """Returning from Stripe does not clear the shopping bag."""
+        self.client.get(reverse("checkout_cancel"))
+
+        bag = self.client.session["bag"]
+
+        self.assertEqual(
+            bag,
+            {str(self.product.pk): 1},
+        )
+
+    def test_checkout_cancel_does_not_modify_order_or_stock(self):
+        """Cancellation does not mark an order paid or deduct stock."""
+        self.client.get(reverse("checkout_cancel"))
+
+        self.order.refresh_from_db()
+        self.product.refresh_from_db()
+
+        self.assertEqual(
+            self.order.status,
+            Order.Status.PENDING,
+        )
+        self.assertEqual(self.product.stock, 5)
