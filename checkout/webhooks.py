@@ -6,6 +6,7 @@ from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from .models import Order
+from .emails import send_order_confirmation
 from products.models import Product
 
 
@@ -77,5 +78,12 @@ def stripe_webhook(request):
                     order.status = Order.Status.PAID
 
                 order.save(update_fields=["status", "updated_at"])
+
+                if order.status == Order.Status.PAID:
+                    transaction.on_commit(
+                        lambda order_id=order.pk: send_order_confirmation(
+                                order_id
+                            )
+                    )
 
     return HttpResponse(status=200)

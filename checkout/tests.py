@@ -1,7 +1,9 @@
 from decimal import Decimal
+from unittest.mock import patch
 
+from django.core import mail
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import CustomerProfile
@@ -97,7 +99,8 @@ class OrderModelTests(TestCase):
 
 
 class CheckoutCancellationTests(TestCase):
-    """Test behaviour when a customer returns from cancelled Stripe Checkout."""
+    """Test behaviour when a customer returns
+    from cancelled Stripe Checkout."""
 
     def setUp(self):
         """Create a product and pending order for cancellation tests."""
@@ -170,3 +173,132 @@ class CheckoutCancellationTests(TestCase):
             Order.Status.PENDING,
         )
         self.assertEqual(self.product.stock, 5)
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+)
+class OrderConfirmationEmailTests(TestCase):
+    """Test order confirmation emails after verified Stripe payments."""
+
+    def setUp(self):
+        """Create a pending order with one product."""
+        category = Category.objects.create(
+            name="Kites",
+            slug="email-test-kites",
+        )
+
+        self.product = Product.objects.create(
+            category=category,
+            sku="EMAIL-KITE-001",
+            name="Email Test Kite",
+            description="Test product",
+            price=Decimal("250.00"),
+            stock=5,
+        )
+
+        self.order = Order.objects.create(
+            order_number="EMAIL-TEST-001",
+            full_name="Test Customer",
+            email="customer@example.com",
+            address_line_1="10 Test Street",
+            city="Manchester",
+            postcode="M1 1AA",
+            order_total=Decimal("250.00"),
+            delivery_cost=Decimal("0.00"),
+            grand_total=Decimal("250.00"),
+            stripe_session_id="cs_test_email_001",
+        )
+
+        OrderItem.objects.create(
+            order=self.order,
+            product=self.product,
+            product_name=self.product.name,
+            quantity=1,
+            price=self.product.price,
+        )
+
+        self.event = {
+            "type": "checkout.session.completed",
+            "data": {
+                "object": {
+                    "id": self.order.stripe_session_id,
+                    "payment_status": "paid",
+                    "currency": "gbp",
+                    "amount_total": 25000,
+                },
+            },
+        }
+
+    def send_webhook(self):
+        """Send a mocked, verified Stripe webhook event."""
+        with patch(
+            "checkout.webhooks.stripe.Webhook.construct_event",
+            return_value=self.event,
+        ):
+            return self.client.post(
+                reverse("stripe_webhook"),
+                data="{}",
+                content_type="application/json",
+                HTTP_STRIPE_SIGNATURE="test_signature",
+            )
+
+    def test_paid_order_sends_confirmation_email(self):
+        """A verified payment sends one email with order details."""
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.send_webhook()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+
+        email = mail.outbox[0]
+
+        self.assertEqual(email.to, ["customer@example.com"])
+        self.assertIn(self.order.order_number, email.subject)
+        self.assertIn("Email Test Kite", email.body)
+        self.assertIn("250.00", email.body)
+
+    def test_duplicate_webhook_does_not_resend_email(self):
+        """Repeated payment confirmation does not send another email."""
+        with self.captureOnCommitCallbacks(execute=True):
+            self.send_webhook()
+
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.send_webhook()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_stock_issue_does_not_send_confirmation_email(self):
+        """Insufficient stock prevents normal order confirmation."""
+        self.product.stock = 0
+        self.product.save(update_fields=["stock"])
+
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.send_webhook()
+
+        self.order.refresh_from_db()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.order.status,
+            Order.Status.STOCK_ISSUE,
+        )
+        self.assertEqual(len(mail.outbox), 0)
+
+    @patch(
+        "checkout.emails.send_mail",
+        side_effect=Exception("Email service unavailable"),
+    )
+    def test_email_failure_does_not_rollback_paid_order(self, mocked_send):
+        """Email failures do not undo confirmed payments or stock changes."""
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.send_webhook()
+
+        self.order.refresh_from_db()
+        self.product.refresh_from_db()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertEqual(self.product.stock, 4)
+        mocked_send.assert_called_once()

@@ -203,6 +203,8 @@ LOGOUT_REDIRECT_URL = "/"
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
+DEFAULT_FROM_EMAIL = "KiteSurf Store <noreply@kitesurf-store.example>"
+
 MESSAGE_TAGS = {
     messages.ERROR: "danger",
 }
