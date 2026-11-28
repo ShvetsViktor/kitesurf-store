@@ -85,8 +85,11 @@ def checkout(request):
                 mode="payment",
                 line_items=line_items,
                 client_reference_id=str(order.order_number),
-                success_url=request.build_absolute_uri(
-                    reverse("checkout_success")
+                success_url=(
+                    request.build_absolute_uri(
+                        reverse("checkout_success")
+                    )
+                    + "?session_id={CHECKOUT_SESSION_ID}"
                 ),
                 cancel_url=request.build_absolute_uri(
                     reverse("checkout_cancel")
@@ -95,6 +98,9 @@ def checkout(request):
 
             order.stripe_session_id = stripe_session.id
             order.save(update_fields=["stripe_session_id"])
+
+            request.session["checkout_order_id"] = order.pk
+            request.session["checkout_bag"] = bag.copy()
 
             return redirect(stripe_session.url)
     else:
@@ -114,8 +120,39 @@ def checkout(request):
 
 
 def checkout_success(request):
-    """Display the return page after Stripe Checkout."""
-    return render(request, "checkout/success.html")
+    """Clear the bag only after a verified Stripe payment."""
+    stripe_session_id = request.GET.get("session_id")
+    checkout_order_id = request.session.get("checkout_order_id")
+    checkout_bag = request.session.get("checkout_bag")
+
+    payment_confirmed = False
+    order_number = None
+
+    if stripe_session_id and checkout_order_id:
+        order = Order.objects.filter(
+            pk=checkout_order_id,
+            stripe_session_id=stripe_session_id,
+            status=Order.Status.PAID,
+        ).first()
+
+        if order is not None:
+            payment_confirmed = True
+            order_number = order.order_number
+
+            if (
+                checkout_bag is not None
+                and request.session.get("bag", {}) == checkout_bag
+            ):
+                request.session.pop("bag", None)
+
+    return render(
+        request,
+        "checkout/success.html",
+        {
+            "payment_confirmed": payment_confirmed,
+            "order_number": order_number,
+        },
+    )
 
 
 def checkout_cancel(request):

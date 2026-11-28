@@ -175,6 +175,162 @@ class CheckoutCancellationTests(TestCase):
         self.assertEqual(self.product.stock, 5)
 
 
+class CheckoutSuccessTests(TestCase):
+    """Test shopping bag handling after returning from Stripe."""
+
+    def setUp(self):
+        """Create a product, order and matching checkout session."""
+        category = Category.objects.create(
+            name="Kites",
+            slug="success-test-kites",
+        )
+
+        self.product = Product.objects.create(
+            category=category,
+            sku="SUCCESS-KITE-001",
+            name="Success Test Kite",
+            description="Test product",
+            price=Decimal("250.00"),
+            stock=5,
+        )
+
+        self.order = Order.objects.create(
+            order_number="SUCCESS-TEST-001",
+            full_name="Test Customer",
+            email="customer@example.com",
+            address_line_1="10 Test Street",
+            city="Manchester",
+            postcode="M1 1AA",
+            order_total=Decimal("250.00"),
+            delivery_cost=Decimal("0.00"),
+            grand_total=Decimal("250.00"),
+            stripe_session_id="cs_test_success_001",
+        )
+
+        OrderItem.objects.create(
+            order=self.order,
+            product=self.product,
+            product_name=self.product.name,
+            quantity=1,
+            price=self.product.price,
+        )
+
+        self.bag = {str(self.product.pk): 1}
+
+        session = self.client.session
+        session["bag"] = self.bag.copy()
+        session["checkout_order_id"] = self.order.pk
+        session["checkout_bag"] = self.bag.copy()
+        session.save()
+
+    def get_success_page(self):
+        """Return from Stripe with the Checkout Session ID."""
+        return self.client.get(
+            reverse("checkout_success"),
+            {"session_id": self.order.stripe_session_id},
+        )
+
+    def test_paid_order_clears_bag(self):
+        """A confirmed payment clears the matching shopping bag."""
+        self.order.status = Order.Status.PAID
+        self.order.save(update_fields=["status"])
+
+        response = self.get_success_page()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session.get("bag", {}), {})
+
+    def test_pending_order_preserves_bag(self):
+        """An unconfirmed payment must not clear the shopping bag."""
+        response = self.get_success_page()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session["bag"], self.bag)
+
+    def test_stock_issue_preserves_bag(self):
+        """An order with insufficient stock must not clear the bag."""
+        self.order.status = Order.Status.STOCK_ISSUE
+        self.order.save(update_fields=["status"])
+
+        response = self.get_success_page()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session["bag"], self.bag)
+
+    def test_unrelated_order_does_not_clear_bag(self):
+        """A Stripe Session ID alone cannot authorize bag clearing."""
+        session = self.client.session
+        session["checkout_order_id"] = 999999
+        session.save()
+
+        response = self.get_success_page()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session["bag"], self.bag)
+
+    def test_missing_session_id_preserves_bag(self):
+        """A direct visit to the success page must not clear the bag."""
+        self.order.status = Order.Status.PAID
+        self.order.save(update_fields=["status"])
+
+        response = self.client.get(reverse("checkout_success"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session["bag"], self.bag)
+
+    def test_changed_bag_is_not_cleared(self):
+        """Items added after checkout must remain in the shopping bag."""
+        self.order.status = Order.Status.PAID
+        self.order.save(update_fields=["status"])
+
+        changed_bag = {str(self.product.pk): 2}
+
+        session = self.client.session
+        session["bag"] = changed_bag
+        session.save()
+
+        response = self.get_success_page()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.session["bag"], changed_bag)
+
+    def test_paid_order_displays_order_number(self):
+        """Display the order number after confirmed payment."""
+        self.order.status = Order.Status.PAID
+        self.order.save(update_fields=["status"])
+
+        response = self.get_success_page()
+
+        self.assertContains(response, self.order.order_number)
+
+    def test_pending_order_displays_refresh_script(self):
+        """Automatically retry while payment confirmation is pending."""
+        response = self.get_success_page()
+
+        self.assertContains(response, "window.location.reload()")
+
+    def test_paid_order_remains_confirmed_after_refresh(self):
+        """A paid order remains confirmed when the page is refreshed."""
+        self.order.status = Order.Status.PAID
+        self.order.save(update_fields=["status"])
+
+        self.get_success_page()
+        response = self.get_success_page()
+
+        self.assertContains(response, "Thank you for your order!")
+        self.assertContains(response, self.order.order_number)
+        self.assertEqual(self.client.session.get("bag", {}), {})
+
+    def test_pending_order_uses_session_specific_refresh_counter(self):
+        """Use a separate refresh counter for each Stripe Checkout Session."""
+        response = self.get_success_page()
+
+        self.assertContains(
+            response,
+            "checkoutRefreshCount_${checkoutSessionId}"
+        )
+
+
 @override_settings(
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
 )
