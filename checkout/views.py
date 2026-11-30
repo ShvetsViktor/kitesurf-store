@@ -104,7 +104,34 @@ def checkout(request):
 
             return redirect(stripe_session.url)
     else:
-        form = CheckoutForm()
+        initial = {}
+
+        if request.user.is_authenticated:
+            initial["email"] = request.user.email
+
+            profile = getattr(
+                request.user,
+                "customer_profile",
+                None,
+            )
+
+            if profile is not None:
+                address = profile.delivery_addresses.filter(
+                    is_default=True,
+                ).first()
+
+                if address is not None:
+                    initial.update({
+                        "full_name": address.full_name,
+                        "address_line_1": address.address_line_1,
+                        "address_line_2": address.address_line_2,
+                        "city": address.city,
+                        "county": address.county,
+                        "postcode": address.postcode,
+                        "phone_number": address.phone_number,
+                    })
+
+        form = CheckoutForm(initial=initial)
 
     context = {
         "form": form,

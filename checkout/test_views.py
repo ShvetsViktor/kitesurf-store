@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+from accounts.models import DeliveryAddress
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from unittest.mock import patch
@@ -250,6 +252,71 @@ class CheckoutViewTests(TestCase):
                 },
             ],
         )
+
+    def test_authenticated_checkout_prefills_email(self):
+        """Prefill checkout email for an authenticated customer."""
+        user = get_user_model().objects.create_user(
+            username="checkout_customer",
+            email="customer@example.com",
+            password="TestPassword123!",
+        )
+
+        self.client.force_login(user)
+        self.set_bag(1)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["form"]["email"].value(),
+            user.email,
+        )
+
+    def test_checkout_prefills_default_delivery_address(self):
+        """Prefill checkout with the customer's default delivery address."""
+        user = get_user_model().objects.create_user(
+            username="address_customer",
+            email="customer@example.com",
+            password="TestPassword123!",
+        )
+
+        address = DeliveryAddress.objects.create(
+            profile=user.customer_profile,
+            full_name="John Smith",
+            address_line_1="10 High Street",
+            address_line_2="Flat 2",
+            city="Manchester",
+            county="Greater Manchester",
+            postcode="M1 1AA",
+            phone_number="07123456789",
+            is_default=True,
+        )
+
+        self.client.force_login(user)
+        self.set_bag(1)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+
+        form = response.context["form"]
+
+        fields = (
+            "full_name",
+            "address_line_1",
+            "address_line_2",
+            "city",
+            "county",
+            "postcode",
+            "phone_number",
+        )
+
+        for field in fields:
+            with self.subTest(field=field):
+                self.assertEqual(
+                    form[field].value(),
+                    getattr(address, field),
+                )
 
 
 class CheckoutReturnViewTests(TestCase):
