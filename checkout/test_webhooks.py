@@ -71,8 +71,8 @@ class StripeWebhookTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
     @patch("checkout.webhooks.stripe.Webhook.construct_event")
-    def test_incorrect_payment_amount_rejected(self, mock_event):
-        """Reject payment confirmation when Stripe amount differs."""
+    def test_invalid_payment_does_not_confirm_order(self, mock_event):
+        """Reject incorrect amounts, currencies and unpaid sessions."""
         order = Order.objects.create(
             full_name="John Smith",
             email="john@example.com",
@@ -82,32 +82,44 @@ class StripeWebhookTests(TestCase):
             order_total=Decimal("150.00"),
             delivery_cost=Decimal("0.00"),
             grand_total=Decimal("150.00"),
-            stripe_session_id="cs_test_wrong_amount",
+            stripe_session_id="cs_test_invalid_payment",
         )
 
-        mock_event.return_value = {
-            "type": "checkout.session.completed",
-            "data": {
-                "object": {
-                    "id": "cs_test_wrong_amount",
-                    "payment_status": "paid",
-                    "amount_total": 10000,
-                    "currency": "gbp",
+        scenarios = (
+            (10000, "gbp", "paid", 400),
+            (15000, "usd", "paid", 400),
+            (15000, "gbp", "unpaid", 200),
+        )
+
+        for amount, currency, payment_status, expected_status in scenarios:
+            with self.subTest(
+                amount=amount,
+                currency=currency,
+                payment_status=payment_status,
+            ):
+                mock_event.return_value = {
+                    "type": "checkout.session.completed",
+                    "data": {
+                        "object": {
+                            "id": order.stripe_session_id,
+                            "payment_status": payment_status,
+                            "amount_total": amount,
+                            "currency": currency,
+                        }
+                    },
                 }
-            },
-        }
 
-        response = self.client.post(
-            reverse("stripe_webhook"),
-            data=b'{"test": true}',
-            content_type="application/json",
-            HTTP_STRIPE_SIGNATURE="test_signature",
-        )
+                response = self.client.post(
+                    reverse("stripe_webhook"),
+                    data=b'{"test": true}',
+                    content_type="application/json",
+                    HTTP_STRIPE_SIGNATURE="test_signature",
+                )
 
-        order.refresh_from_db()
+                order.refresh_from_db()
 
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(order.status, Order.Status.PENDING)
+                self.assertEqual(response.status_code, expected_status)
+                self.assertEqual(order.status, Order.Status.PENDING)
 
     @patch("checkout.webhooks.stripe.Webhook.construct_event")
     def test_duplicate_webhook_does_not_reprocess_order(self, mock_event):

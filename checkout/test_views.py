@@ -228,6 +228,28 @@ class CheckoutViewTests(TestCase):
         )
 
         mock_create.assert_called_once()
+        stripe_params = mock_create.call_args.kwargs
+
+        self.assertEqual(stripe_params["mode"], "payment")
+        self.assertEqual(
+            stripe_params["client_reference_id"],
+            order.order_number,
+        )
+        self.assertEqual(
+            stripe_params["line_items"],
+            [
+                {
+                    "price_data": {
+                        "currency": "gbp",
+                        "product_data": {
+                            "name": self.product.name,
+                        },
+                        "unit_amount": 15000,
+                    },
+                    "quantity": 2,
+                },
+            ],
+        )
 
 
 class CheckoutReturnViewTests(TestCase):
