@@ -52,7 +52,19 @@
                             id="add-to-bag-form"
                         >
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-primary">Add to Bag</button>
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                                id="add-to-bag-button"
+                                data-stock="{{ product.stock }}"
+                                {% if stock_limit_reached %}disabled{% endif %}
+                            >
+                                {% if stock_limit_reached %}
+                                    Maximum Stock Reached
+                                {% else %}
+                                    Add to Bag
+                                {% endif %}
+                            </button>
                         </form>
                     {% else %}
                         <p class="text-danger fw-semibold">Out of stock</p>

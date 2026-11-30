@@ -36,11 +36,17 @@ def product_detail(request, pk):
     """Display requested product."""
     product = get_object_or_404(
         Product.objects.filter(is_active=True).prefetch_related("images"),
-        pk=pk
+        pk=pk,
     )
+
+    bag = request.session.get("bag", {})
+    quantity_in_bag = bag.get(str(product.pk), 0)
 
     return render(
         request,
         "products/product_detail.html",
-        {"product": product},
+        {
+            "product": product,
+            "stock_limit_reached": quantity_in_bag >= product.stock,
+        },
     )

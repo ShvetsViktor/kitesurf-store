@@ -1191,3 +1191,33 @@ class ProductDetailViewTests(TestCase):
         self.assertContains(response, f'action="{url}"')
         self.assertContains(response, 'method="post"')
         self.assertContains(response, "Add to Bag")
+
+    def test_add_to_bag_button_disabled_when_stock_in_bag(self):
+        """Disable Add to Bag when the bag contains all available stock."""
+        session = self.client.session
+        session["bag"] = {
+            str(self.active_product.pk): self.active_product.stock
+        }
+        session.save()
+
+        response = self.client.get(
+            reverse("product_detail", args=[self.active_product.pk])
+        )
+
+        self.assertContains(response, 'id="add-to-bag-button"')
+        self.assertContains(response, 'disabled')
+
+    def test_add_to_bag_button_enabled_when_stock_remains(self):
+        """Keep Add to Bag enabled when additional stock is available."""
+        session = self.client.session
+        session["bag"] = {
+            str(self.active_product.pk): self.active_product.stock - 1
+        }
+        session.save()
+
+        response = self.client.get(
+            reverse("product_detail", args=[self.active_product.pk])
+        )
+
+        self.assertContains(response, 'id="add-to-bag-button"')
+        self.assertNotContains(response, 'id="add-to-bag-button" disabled')
