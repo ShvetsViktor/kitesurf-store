@@ -3,7 +3,7 @@
  */
 
 /**
- * Tests for checkout address selection.
+ * Tests for checkout address selection and form submission.
  */
 
 describe("Checkout Address Selection", () => {
@@ -93,5 +93,52 @@ describe("Checkout Address Selection", () => {
                 '#checkout-form [name="email"]'
             ).value
         ).toBe("custom@example.com");
+    });
+});
+
+describe("Checkout Form Submission", () => {
+    beforeEach(() => {
+        jest.resetModules();
+
+        document.body.innerHTML = `
+            <form id="checkout-form" method="post">
+                <input name="email" value="customer@example.com">
+
+                <button type="submit">
+                    Continue to Payment
+                </button>
+            </form>
+        `;
+    });
+
+    test("Checkout prevents repeated form submission", () => {
+        require("../../static/js/checkout.js");
+
+        document.dispatchEvent(
+            new Event("DOMContentLoaded")
+        );
+
+        const form = document.querySelector("#checkout-form");
+        const button = form.querySelector('button[type="submit"]');
+
+        const firstSubmission = new Event("submit", {
+            bubbles: true,
+            cancelable: true,
+        });
+
+        form.dispatchEvent(firstSubmission);
+
+        expect(firstSubmission.defaultPrevented).toBe(false);
+        expect(button.disabled).toBe(true);
+        expect(button.textContent).toBe("Processing...");
+
+        const secondSubmission = new Event("submit", {
+            bubbles: true,
+            cancelable: true,
+        });
+
+        form.dispatchEvent(secondSubmission);
+
+        expect(secondSubmission.defaultPrevented).toBe(true);
     });
 });

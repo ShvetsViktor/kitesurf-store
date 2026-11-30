@@ -1,5 +1,5 @@
 /**
- * Populate checkout delivery fields from saved customer addresses.
+ * Handle checkout submission and saved delivery address selection.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -9,6 +9,34 @@ document.addEventListener("DOMContentLoaded", () => {
     const checkoutForm = document.querySelector("#checkout-form");
     const useAddressButton = document.querySelector("#use-address-button");
     const feedback = document.querySelector("#address-feedback");
+
+    if (checkoutForm) {
+        const paymentButton = checkoutForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (paymentButton) {
+            const originalButtonText = paymentButton.textContent;
+            let isSubmitting = false;
+
+            checkoutForm.addEventListener("submit", event => {
+                if (isSubmitting) {
+                    event.preventDefault();
+                    return;
+                }
+
+                isSubmitting = true;
+                paymentButton.disabled = true;
+                paymentButton.textContent = "Processing...";
+            });
+
+            window.addEventListener("pageshow", () => {
+                isSubmitting = false;
+                paymentButton.disabled = false;
+                paymentButton.textContent = originalButtonText;
+            });
+        }
+    }
 
     if (
         !addressForm ||
