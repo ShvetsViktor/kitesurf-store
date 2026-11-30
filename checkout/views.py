@@ -1,4 +1,6 @@
+import logging
 from decimal import Decimal
+
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
@@ -11,6 +13,9 @@ from bag.utils import get_bag_details
 
 from .forms import CheckoutForm
 from .models import Order, OrderItem
+
+
+logger = logging.getLogger(__name__)
 
 
 def checkout(request):
@@ -92,28 +97,44 @@ def checkout(request):
                     }
                 )
 
-            stripe_session = stripe.checkout.Session.create(
-                mode="payment",
-                line_items=line_items,
-                client_reference_id=str(order.order_number),
-                success_url=(
-                    request.build_absolute_uri(
-                        reverse("checkout_success")
-                    )
-                    + "?session_id={CHECKOUT_SESSION_ID}"
-                ),
-                cancel_url=request.build_absolute_uri(
-                    reverse("checkout_cancel")
-                ),
-            )
+            try:
+                stripe_session = stripe.checkout.Session.create(
+                    mode="payment",
+                    line_items=line_items,
+                    client_reference_id=str(order.order_number),
+                    success_url=(
+                        request.build_absolute_uri(
+                            reverse("checkout_success")
+                        )
+                        + "?session_id={CHECKOUT_SESSION_ID}"
+                    ),
+                    cancel_url=request.build_absolute_uri(
+                        reverse("checkout_cancel")
+                    ),
+                )
 
-            order.stripe_session_id = stripe_session.id
-            order.save(update_fields=["stripe_session_id"])
+            except stripe.StripeError:
+                logger.exception(
+                    "Failed to create Stripe Checkout Session "
+                    "for order %s",
+                    order.order_number,
+                )
 
-            request.session["checkout_order_id"] = order.pk
-            request.session["checkout_bag"] = bag.copy()
+                order.delete()
 
-            return redirect(stripe_session.url)
+                form.add_error(
+                    None,
+                    "Unable to start payment. Please try again.",
+                )
+
+            else:
+                order.stripe_session_id = stripe_session.id
+                order.save(update_fields=["stripe_session_id"])
+
+                request.session["checkout_order_id"] = order.pk
+                request.session["checkout_bag"] = bag.copy()
+
+                return redirect(stripe_session.url)
     else:
         initial = {}
 

@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+import stripe
 from accounts.models import DeliveryAddress
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -180,7 +181,6 @@ class CheckoutViewTests(TestCase):
                 "phone_number": "07123456789",
                 "address_line_1": "10 High Street",
                 "city": "Manchester",
-                "county": "Greater Manchester",
                 "postcode": "M1 1AA",
             },
         )
@@ -252,6 +252,65 @@ class CheckoutViewTests(TestCase):
                 },
             ],
         )
+
+    @patch("checkout.views.stripe.checkout.Session.create")
+    def test_stripe_api_error_preserves_bag_and_checkout_details(
+        self,
+        mock_create,
+    ):
+        """Handle Stripe API errors without losing checkout details."""
+        self.set_bag(2)
+
+        mock_create.side_effect = stripe.StripeError(
+            "Stripe service unavailable"
+        )
+
+        response = self.client.post(
+            self.url,
+            {
+                "full_name": "John Smith",
+                "email": "john@example.com",
+                "phone_number": "07123456789",
+                "address_line_1": "10 High Street",
+                "address_line_2": "",
+                "city": "Manchester",
+                "county": "Greater Manchester",
+                "postcode": "M1 1AA",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertTemplateUsed(
+            response,
+            "checkout/checkout.html",
+        )
+
+        self.assertContains(
+            response,
+            "Unable to start payment. Please try again.",
+        )
+
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertEqual(OrderItem.objects.count(), 0)
+
+        self.assertEqual(
+            self.client.session["bag"],
+            {str(self.product.pk): 2},
+        )
+
+        self.assertEqual(
+            response.context["form"]["email"].value(),
+            "john@example.com",
+        )
+
+        self.assertEqual(
+            response.context["form"]["address_line_1"].value(),
+            "10 High Street",
+        )
+
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
 
     def test_authenticated_checkout_prefills_email(self):
         """Prefill checkout email for an authenticated customer."""
