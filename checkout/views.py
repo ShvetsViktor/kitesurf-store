@@ -155,12 +155,26 @@ def checkout(request):
 
         form = CheckoutForm(initial=initial)
 
+    saved_addresses_data = {
+        str(address.pk): {
+            "full_name": address.full_name,
+            "address_line_1": address.address_line_1,
+            "address_line_2": address.address_line_2,
+            "city": address.city,
+            "county": address.county,
+            "postcode": address.postcode,
+            "phone_number": address.phone_number,
+        }
+        for address in saved_addresses
+    }
+
     context = {
         "form": form,
         "items": bag_details["items"],
         "total": bag_details["total"],
         "saved_addresses": saved_addresses,
         "selected_address": selected_address,
+        "saved_addresses_data": saved_addresses_data,
     }
 
     return render(
