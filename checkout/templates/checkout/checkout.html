@@ -10,6 +10,52 @@
                 <div class="card-body">
                     <h2 class="h5 mb-4">Delivery Details</h2>
 
+                    {% if saved_addresses %}
+                        <form method="get" class="mb-4">
+                            <label
+                                for="saved-address"
+                                class="form-label"
+                            >
+                                Saved Delivery Address
+                            </label>
+
+                            <select
+                                name="address"
+                                id="saved-address"
+                                class="form-select mb-2"
+                                onchange="this.form.requestSubmit()"
+                                required
+                            >
+                                <option value="">
+                                    Select a saved address
+                                </option>
+
+                                {% for address in saved_addresses %}
+                                    <option
+                                        value="{{ address.pk }}"
+                                        {% if address == selected_address %}selected{% endif %}
+                                    >
+                                        {{ address.full_name }} —
+                                        {{ address.address_line_1 }},
+                                        {{ address.postcode }}
+                                        {% if address.is_default %}
+                                            (Default)
+                                        {% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            <noscript>
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-primary"
+                                >
+                                    Use Address
+                                </button>
+                            </noscript>
+                        </form>
+                    {% endif %}
+
                     <form method="post">
                         {% csrf_token %}
 

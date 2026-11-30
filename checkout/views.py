@@ -2,7 +2,8 @@ from decimal import Decimal
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 import stripe
 
@@ -30,6 +31,20 @@ def checkout(request):
         )
         return redirect("bag_detail")
 
+    profile = None
+    saved_addresses = []
+    selected_address = None
+
+    if request.user.is_authenticated:
+        profile = getattr(
+            request.user,
+            "customer_profile",
+            None,
+        )
+
+        if profile is not None:
+            saved_addresses = profile.delivery_addresses.all()
+
     if request.method == "POST":
         form = CheckoutForm(request.POST)
 
@@ -38,11 +53,7 @@ def checkout(request):
                 order = form.save(commit=False)
 
                 if request.user.is_authenticated:
-                    order.customer = getattr(
-                        request.user,
-                        "customer_profile",
-                        None,
-                    )
+                    order.customer = profile
 
                 order.order_total = bag_details["total"]
                 order.delivery_cost = Decimal("0.00")
@@ -109,27 +120,38 @@ def checkout(request):
         if request.user.is_authenticated:
             initial["email"] = request.user.email
 
-            profile = getattr(
-                request.user,
-                "customer_profile",
-                None,
-            )
+            address_id = request.GET.get("address")
 
-            if profile is not None:
-                address = profile.delivery_addresses.filter(
+            if address_id:
+                if (
+                    profile is None
+                    or not address_id.isascii()
+                    or not address_id.isdecimal()
+                    or len(address_id) > 19
+                    or int(address_id) > 9223372036854775807
+                ):
+                    raise Http404("Delivery address not found.")
+
+                selected_address = get_object_or_404(
+                    saved_addresses,
+                    pk=address_id,
+                )
+
+            elif profile is not None:
+                selected_address = saved_addresses.filter(
                     is_default=True,
                 ).first()
 
-                if address is not None:
-                    initial.update({
-                        "full_name": address.full_name,
-                        "address_line_1": address.address_line_1,
-                        "address_line_2": address.address_line_2,
-                        "city": address.city,
-                        "county": address.county,
-                        "postcode": address.postcode,
-                        "phone_number": address.phone_number,
-                    })
+            if selected_address is not None:
+                initial.update({
+                    "full_name": selected_address.full_name,
+                    "address_line_1": selected_address.address_line_1,
+                    "address_line_2": selected_address.address_line_2,
+                    "city": selected_address.city,
+                    "county": selected_address.county,
+                    "postcode": selected_address.postcode,
+                    "phone_number": selected_address.phone_number,
+                })
 
         form = CheckoutForm(initial=initial)
 
@@ -137,6 +159,8 @@ def checkout(request):
         "form": form,
         "items": bag_details["items"],
         "total": bag_details["total"],
+        "saved_addresses": saved_addresses,
+        "selected_address": selected_address,
     }
 
     return render(
@@ -184,4 +208,7 @@ def checkout_success(request):
 
 def checkout_cancel(request):
     """Display the page when Stripe Checkout is cancelled."""
-    return render(request, "checkout/cancel.html")
+    return render(
+        request,
+        "checkout/cancel.html",
+    )

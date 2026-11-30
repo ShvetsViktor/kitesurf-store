@@ -318,6 +318,69 @@ class CheckoutViewTests(TestCase):
                     getattr(address, field),
                 )
 
+    def test_checkout_prefills_selected_delivery_address(self):
+        """Prefill checkout with the selected saved address."""
+        user = get_user_model().objects.create_user(
+            username="address_customer",
+            email="customer@example.com",
+            password="TestPassword123!",
+        )
+
+        address = DeliveryAddress.objects.create(
+            profile=user.customer_profile,
+            full_name="John Smith",
+            address_line_1="20 Market Street",
+            city="Chorley",
+            postcode="PR7 1AA",
+            is_default=False,
+        )
+
+        self.client.force_login(user)
+        self.set_bag(1)
+
+        response = self.client.get(
+            self.url,
+            {"address": address.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["form"]["address_line_1"].value(),
+            address.address_line_1,
+        )
+
+    def test_checkout_rejects_another_customers_address(self):
+        """Prevent customers from using another customer's address."""
+        user = get_user_model().objects.create_user(
+            username="checkout_customer",
+            email="customer@example.com",
+            password="TestPassword123!",
+        )
+
+        other_user = get_user_model().objects.create_user(
+            username="other_customer",
+            email="other@example.com",
+            password="TestPassword123!",
+        )
+
+        address = DeliveryAddress.objects.create(
+            profile=other_user.customer_profile,
+            full_name="Other Customer",
+            address_line_1="50 Private Street",
+            city="Manchester",
+            postcode="M1 1AA",
+        )
+
+        self.client.force_login(user)
+        self.set_bag(1)
+
+        response = self.client.get(
+            self.url,
+            {"address": address.pk},
+        )
+
+        self.assertEqual(response.status_code, 404)
+
 
 class CheckoutReturnViewTests(TestCase):
     """Test return pages after Stripe Checkout."""
