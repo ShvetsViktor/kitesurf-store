@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
         event.preventDefault();
 
         const button = form.querySelector('button[type="submit"]');
+        const stock = Number(button.dataset.stock);
+
         button.disabled = true;
 
         try {
@@ -31,14 +33,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 bagCount.textContent = data.bag_count;
             }
 
+            if (data.quantity >= stock) {
+                button.textContent = "Maximum Stock Reached";
+            } else {
+                button.disabled = false;
+            }
+
             feedback.textContent = "Product added to your bag.";
             feedback.className = "container alert alert-success mt-3";
 
         } catch (error) {
             feedback.textContent = error.message;
             feedback.className = "container alert alert-danger mt-3";
-
-        } finally {
             button.disabled = false;
         }
     });
@@ -107,6 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const bagTotal = document.querySelector("#bag-total");
     const bagContent = document.querySelector("#bag-content");
     const bagCount = document.querySelector("#bag-count");
+    const checkoutButton = document.querySelector("#proceed-to-checkout");
 
     if (!feedback || !bagContent) return;
 
@@ -126,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 const data = await response.json();
-
+                
                 if (!response.ok || !data.success) {
                     throw new Error(data.error || "Unable to remove product.");
                 }
@@ -149,7 +156,16 @@ document.addEventListener("DOMContentLoaded", () => {
                             </div>
                         </div>
                     `;
+                
+                    if (checkoutButton) {
+                        checkoutButton.remove();
+                    }
                 } else if (bagTotal) {
+                    if (data.total === null) {
+                        window.location.reload();
+                        return;
+                    }
+                
                     bagTotal.textContent = data.total;
                 }
 

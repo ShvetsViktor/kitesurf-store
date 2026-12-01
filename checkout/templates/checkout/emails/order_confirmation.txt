@@ -1,0 +1,29 @@
+Hello {{ order.full_name }},
+
+Thank you for your order at KiteSurf Store!
+
+Your payment has been confirmed.
+
+Order Number: {{ order.order_number }}
+
+Order Details:
+{% for item in order.items.all %}
+- {{ item.product_name }} x {{ item.quantity }} — £{{ item.price }} each
+{% endfor %}
+
+Order Total: £{{ order.order_total }}
+Delivery: £{{ order.delivery_cost }}
+Total Paid: £{{ order.grand_total }}
+
+Delivery Address:
+{{ order.address_line_1 }}
+{% if order.address_line_2 %}{{ order.address_line_2 }}{% endif %}
+{{ order.city }}
+{% if order.county %}{{ order.county }}{% endif %}
+{{ order.postcode }}
+
+Thank you for shopping with KiteSurf Store!
+
+KiteSurf Store Team
+
+This is a test order. No payment has been collected and no goods will be dispatched.

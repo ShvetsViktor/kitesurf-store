@@ -7,13 +7,62 @@ from .utils import get_bag_details
 
 
 def bag_detail(request):
-    """Display the shopping bag with items and total cost."""
+    """Display bag items, including unavailable products."""
     bag = request.session.get("bag", {})
+
+    try:
+        context = get_bag_details(bag)
+    except ValueError:
+        items = []
+        total = 0
+
+        for product_id, quantity in bag.items():
+            product = Product.objects.filter(pk=product_id).first()
+
+            if product is None:
+                items.append({
+                    "product": None,
+                    "product_id": product_id,
+                    "quantity": quantity,
+                    "subtotal": 0,
+                    "available": False,
+                })
+                continue
+
+            available = (
+                product.is_active
+                and product.stock > 0
+                and type(quantity) is int
+                and 0 < quantity <= product.stock
+            )
+
+            subtotal = (
+                product.price * quantity
+                if type(quantity) is int and quantity > 0
+                else 0
+            )
+
+            total += subtotal
+
+            items.append({
+                "product": product,
+                "quantity": quantity,
+                "subtotal": subtotal,
+                "available": available,
+            })
+
+        context = {
+            "items": items,
+            "total": total,
+            "bag_error": (
+                "Some items in your bag are no longer available."
+            ),
+        }
 
     return render(
         request,
         "bag/bag_detail.html",
-        get_bag_details(bag),
+        context,
     )
 
 
@@ -76,31 +125,43 @@ def bag_update(request, product_id):
             status=400,
         )
 
-    bag[product_id_str] = quantity
-    request.session["bag"] = bag
+    updated_bag = bag.copy()
+    updated_bag[product_id_str] = quantity
 
-    bag_details = get_bag_details(bag)
+    try:
+        bag_details = get_bag_details(updated_bag)
+    except ValueError as error:
+        return JsonResponse(
+            {"success": False, "error": str(error)},
+            status=400,
+        )
+
+    request.session["bag"] = updated_bag
 
     return JsonResponse({
         "success": True,
         "quantity": quantity,
         "subtotal": str(product.price * quantity),
         "total": str(bag_details["total"]),
-        "bag_count": sum(bag.values()),
+        "bag_count": sum(updated_bag.values()),
     })
 
 
 @require_POST
 def bag_remove(request, product_id):
-    """Remove a product from the shopping bag."""
+    """Remove a product even when other bag items are unavailable."""
     bag = request.session.get("bag", {})
     bag.pop(str(product_id), None)
     request.session["bag"] = bag
 
-    bag_details = get_bag_details(bag)
+    try:
+        bag_details = get_bag_details(bag)
+        total = str(bag_details["total"])
+    except ValueError:
+        total = None
 
     return JsonResponse({
         "success": True,
-        "total": str(bag_details["total"]),
+        "total": total,
         "bag_count": sum(bag.values()),
     })

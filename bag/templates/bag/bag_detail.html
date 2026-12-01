@@ -5,6 +5,12 @@
 <section class="container py-4 py-md-5">
     <h1 class="mb-4">Shopping Bag</h1>
 
+    {% if bag_error %}
+        <div class="alert alert-danger" role="alert">
+            {{ bag_error }}
+        </div>
+    {% endif %}
+
     <div id="bag-content">
         {% if items %}
             <div class="row g-4">
@@ -12,87 +18,118 @@
                     {% for item in items %}
                         <div class="card bag-item mb-3">
                             <div class="card-body">
-                                <div class="row g-3 align-items-center">
-                                    <div class="col-md-3">
-                                        {% if item.product.primary_image %}
-                                            <img
-                                                src="{{ item.product.primary_image.image.url }}"
-                                                alt="{{ item.product.name }}"
-                                                class="bag-product-image img-fluid"
-                                            >
-                                        {% else %}
-                                            <img
-                                                src="{% static 'images/default-image-fallback.webp' %}"
-                                                alt="{{ item.product.name }}"
-                                                class="bag-product-image img-fluid"
-                                            >
-                                        {% endif %}
-                                    </div>
+                                {% if not item.product %}
+                                    <h2 class="h5 mb-2">Product no longer available</h2>
 
-                                    <div class="col-md-9">
-                                        <h2 class="h5 mb-2">
-                                            {{ item.product.name }}
-                                        </h2>
+                                    <p class="text-danger fw-semibold">
+                                        Unavailable
+                                    </p>
 
-                                        <p class="mb-2">
-                                            Price: £{{ item.product.price }}
-                                        </p>
+                                    <form
+                                        action="{% url 'bag_remove' item.product_id %}"
+                                        method="post"
+                                        class="bag-remove-form"
+                                    >
+                                        {% csrf_token %}
 
-                                        <form
-                                            action="{% url 'bag_update' item.product.pk %}"
-                                            method="post"
-                                            class="bag-update-form mb-3"
+                                        <button
+                                            type="submit"
+                                            class="btn btn-outline-danger"
                                         >
-                                            {% csrf_token %}
-
-                                            <label
-                                                for="quantity-{{ item.product.pk }}"
-                                                class="form-label"
-                                            >
-                                                Quantity
-                                            </label>
-
-                                            <div class="d-flex flex-wrap gap-2 align-items-center">
-                                                <input
-                                                    type="number"
-                                                    id="quantity-{{ item.product.pk }}"
-                                                    name="quantity"
-                                                    value="{{ item.quantity }}"
-                                                    min="1"
-                                                    max="{{ item.product.stock }}"
-                                                    class="form-control bag-quantity-input"
+                                            Remove
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <div class="row g-3 align-items-center">
+                                        <div class="col-md-3">
+                                            {% if item.product.primary_image %}
+                                                <img
+                                                    src="{{ item.product.primary_image.image.url }}"
+                                                    alt="{{ item.product.name }}"
+                                                    class="bag-product-image img-fluid"
                                                 >
+                                            {% else %}
+                                                <img
+                                                    src="{% static 'images/default-image-fallback.webp' %}"
+                                                    alt="{{ item.product.name }}"
+                                                    class="bag-product-image img-fluid"
+                                                >
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="col-md-9">
+                                            <h2 class="h5 mb-2">
+                                                {{ item.product.name }}
+                                            </h2>
+
+                                            <p class="mb-2">
+                                                Price: £{{ item.product.price }}
+                                            </p>
+
+                                            {% if item.available == False %}
+                                                <p class="text-danger fw-semibold">
+                                                    Unavailable
+                                                </p>
+                                            {% else %}
+
+                                                <form
+                                                    action="{% url 'bag_update' item.product.pk %}"
+                                                    method="post"
+                                                    class="bag-update-form mb-3"
+                                                >
+                                                    {% csrf_token %}
+
+                                                    <label
+                                                        for="quantity-{{ item.product.pk }}"
+                                                        class="form-label"
+                                                    >
+                                                        Quantity
+                                                    </label>
+
+                                                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                                                        <input
+                                                            type="number"
+                                                            id="quantity-{{ item.product.pk }}"
+                                                            name="quantity"
+                                                            value="{{ item.quantity }}"
+                                                            min="1"
+                                                            max="{{ item.product.stock }}"
+                                                            class="form-control bag-quantity-input"
+                                                        >
+
+                                                        <button
+                                                            type="submit"
+                                                            class="btn btn-outline-primary"
+                                                        >
+                                                            Update
+                                                        </button>
+                                                    </div>
+                                                </form>
+
+                                            {% endif %}
+
+                                            <p class="fw-semibold mb-3">
+                                                Subtotal:
+                                                £<span class="bag-item-subtotal">{{ item.subtotal }}</span>
+                                            </p>
+
+                                            <form
+                                                action="{% url 'bag_remove' item.product.pk %}"
+                                                method="post"
+                                                class="bag-remove-form"
+                                            >
+                                                {% csrf_token %}
 
                                                 <button
                                                     type="submit"
-                                                    class="btn btn-outline-primary"
+                                                    class="btn btn-outline-danger"
                                                 >
-                                                    Update
+                                                    Remove
                                                 </button>
-                                            </div>
-                                        </form>
-
-                                        <p class="fw-semibold mb-3">
-                                            Subtotal:
-                                            £<span class="bag-item-subtotal">{{ item.subtotal }}</span>
-                                        </p>
-
-                                        <form
-                                            action="{% url 'bag_remove' item.product.pk %}"
-                                            method="post"
-                                            class="bag-remove-form"
-                                        >
-                                            {% csrf_token %}
-
-                                            <button
-                                                type="submit"
-                                                class="btn btn-outline-danger"
-                                            >
-                                                Remove
-                                            </button>
-                                        </form>
+                                            </form>
+                                        </div>
                                     </div>
-                                </div>
+                                {% endif %}
                             </div>
                         </div>
                     {% endfor %}
@@ -121,7 +158,7 @@
                     </div>
                 </div>
             </div>
-        {% else %}
+        {% elif not bag_error %}
             <div class="card bag-empty-state">
                 <div class="card-body text-center py-5">
                     <h2 class="h5 mb-3">Your shopping bag is empty.</h2>
@@ -141,6 +178,16 @@
     >
         Continue Shopping
     </a>
+
+    {% if items and not bag_error %}
+        <a
+            href="{% url 'checkout' %}"
+            id="proceed-to-checkout"
+            class="btn btn-primary btn-lg mt-4"
+        >
+            Proceed to Checkout
+        </a>
+    {% endif %}
 </section>
 {% endblock %}
 

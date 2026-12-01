@@ -688,6 +688,44 @@ class ShoppingBagTests(TestCase):
             f'href="{reverse("bag_detail")}"'
         )
 
+    def test_checkout_link_hidden_for_empty_bag(self):
+        """Verify checkout is hidden when the shopping bag is empty."""
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(
+            response,
+            f'href="{reverse("checkout")}"',
+        )
+
+    def test_checkout_link_visible_for_valid_bag(self):
+        """Verify checkout is available when the bag contains valid items."""
+        session = self.client.session
+        session["bag"] = {str(self.active_product.pk): 1}
+        session.save()
+
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("checkout")}"',
+        )
+
+    def test_checkout_link_hidden_for_unavailable_product(self):
+        """Verify checkout is hidden when a product becomes unavailable."""
+        session = self.client.session
+        session["bag"] = {str(self.out_of_stock_product.pk): 1}
+        session.save()
+
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(
+            response,
+            f'href="{reverse("checkout")}"',
+        )
+
 
 class ShoppingBagHeaderTests(TestCase):
     """Test shopping bag item count in the shared header."""
@@ -720,3 +758,237 @@ class ShoppingBagHeaderTests(TestCase):
             'class="badge rounded-pill bg-primary">3</span>',
             html=True,
         )
+
+
+class BagCheckoutValidationTests(TestCase):
+    """Test shopping bag validation before checkout."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.category = Category.objects.create(
+            name="Kites",
+            slug="kites",
+        )
+        cls.product = Product.objects.create(
+            category=cls.category,
+            sku="CHECKOUT-KITE-001",
+            name="Test Kite",
+            description="Test product",
+            price=Decimal("150.00"),
+            stock=5,
+            is_active=True,
+        )
+
+    def test_checkout_uses_current_product_price(self):
+        """Calculate totals using the current database price."""
+        self.product.price = Decimal("200.00")
+        self.product.save()
+
+        details = get_bag_details({str(self.product.pk): 2})
+
+        self.assertEqual(details["total"], Decimal("400.00"))
+
+    def test_checkout_rejects_insufficient_stock(self):
+        """Reject quantities exceeding available stock."""
+        with self.assertRaises(ValueError):
+            get_bag_details({str(self.product.pk): 6})
+
+    def test_checkout_rejects_inactive_product(self):
+        """Reject products that are no longer active."""
+        self.product.is_active = False
+        self.product.save()
+
+        with self.assertRaises(ValueError):
+            get_bag_details({str(self.product.pk): 1})
+
+    def test_checkout_rejects_missing_product(self):
+        """Reject products that no longer exist."""
+        with self.assertRaises(ValueError):
+            get_bag_details({"999999": 1})
+
+    def test_checkout_rejects_invalid_quantity(self):
+        """Reject zero, negative and malformed quantities."""
+        for quantity in (0, -1, "invalid"):
+            with self.subTest(quantity=quantity):
+                with self.assertRaises(ValueError):
+                    get_bag_details({str(self.product.pk): quantity})
+
+
+class BagUnavailableProductTests(TestCase):
+    """Test handling of unavailable products in the shopping bag."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.category = Category.objects.create(
+            name="Kites",
+            slug="unavailable-kites",
+        )
+        cls.product = Product.objects.create(
+            category=cls.category,
+            sku="UNAVAILABLE-KITE-001",
+            name="Test Kite",
+            description="Test product",
+            price=Decimal("150.00"),
+            stock=5,
+            is_active=True,
+        )
+
+    def test_bag_detail_handles_unavailable_product(self):
+        """Display an error instead of HTTP 500."""
+        session = self.client.session
+        session["bag"] = {str(self.product.pk): 1}
+        session.save()
+
+        self.product.is_active = False
+        self.product.save()
+
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Some items in your bag are no longer available.",
+        )
+
+    def test_bag_update_handles_unavailable_other_product(self):
+        """Reject updates when another bag item is unavailable."""
+        other_product = Product.objects.create(
+            category=self.category,
+            sku="UNAVAILABLE-KITE-003",
+            name="Other Kite",
+            description="Another product",
+            price=Decimal("100.00"),
+            stock=2,
+            is_active=True,
+        )
+
+        session = self.client.session
+        session["bag"] = {
+            str(self.product.pk): 1,
+            str(other_product.pk): 1,
+        }
+        session.save()
+
+        other_product.stock = 0
+        other_product.save()
+
+        response = self.client.post(
+            reverse("bag_update", args=[self.product.pk]),
+            {"quantity": 2},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(response.json()["success"])
+
+        session = self.client.session
+        self.assertEqual(session["bag"][str(self.product.pk)], 1)
+
+    def test_bag_remove_handles_unavailable_remaining_product(self):
+        """Allow removing an item even if another item is unavailable."""
+        other_product = Product.objects.create(
+            category=self.category,
+            sku="UNAVAILABLE-KITE-002",
+            name="Other Kite",
+            description="Another product",
+            price=Decimal("100.00"),
+            stock=2,
+            is_active=True,
+        )
+
+        session = self.client.session
+        session["bag"] = {
+            str(self.product.pk): 1,
+            str(other_product.pk): 1,
+        }
+        session.save()
+
+        self.product.is_active = False
+        self.product.save()
+
+        response = self.client.post(
+            reverse("bag_remove", args=[other_product.pk]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["success"])
+
+    def test_unavailable_product_remains_visible_in_bag(self):
+        """Allow customers to see and remove unavailable products."""
+        session = self.client.session
+        session["bag"] = {str(self.product.pk): 1}
+        session.save()
+
+        self.product.is_active = False
+        self.product.save()
+
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.product.name)
+        self.assertContains(
+            response,
+            reverse("bag_remove", args=[self.product.pk]),
+        )
+        self.assertNotContains(response, "Your shopping bag is empty.")
+
+    def test_unavailable_product_cannot_be_updated(self):
+        """Hide quantity updates for unavailable products."""
+        session = self.client.session
+        session["bag"] = {str(self.product.pk): 1}
+        session.save()
+
+        self.product.stock = 0
+        self.product.save()
+
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertContains(response, "Unavailable")
+        self.assertNotContains(
+            response,
+            reverse("bag_update", args=[self.product.pk]),
+        )
+
+    def test_remove_unavailable_product_returns_valid_total(self):
+        """Return a numeric total after removing an unavailable item."""
+        session = self.client.session
+        session["bag"] = {str(self.product.pk): 1}
+        session.save()
+
+        self.product.is_active = False
+        self.product.save()
+
+        response = self.client.post(
+            reverse("bag_remove", args=[self.product.pk]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["total"], "0.00")
+        self.assertEqual(response.json()["bag_count"], 0)
+
+    def test_deleted_product_can_be_removed_from_bag(self):
+        """Allow removing a product deleted from the database."""
+        product_id = self.product.pk
+
+        session = self.client.session
+        session["bag"] = {str(product_id): 1}
+        session.save()
+
+        self.product.delete()
+
+        response = self.client.get(reverse("bag_detail"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            reverse("bag_remove", args=[product_id]),
+        )
+        self.assertContains(response, "Unavailable")
+
+        response = self.client.post(
+            reverse("bag_remove", args=[product_id]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["total"], "0.00")
+        self.assertEqual(response.json()["bag_count"], 0)
+        self.assertEqual(self.client.session["bag"], {})
