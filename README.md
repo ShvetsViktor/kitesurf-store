@@ -8,11 +8,15 @@
 
 KiteSurf Store is a full-stack e-commerce web application under active development for customers in the United Kingdom who want to browse and purchase kitesurfing equipment online.
 
-The website aims to provide a straightforward shopping experience, allowing customers to explore equipment categories, search and filter products, view detailed product information, manage a shopping cart and complete purchases securely as guests or registered customers.
+The website provides a straightforward shopping experience, allowing customers to explore equipment categories, search and filter products, view detailed product information, manage a shopping bag and complete purchases securely as guests or registered customers.
 
-Payments are simulated using Stripe Test Mode. Stripe Checkout and verified payment webhooks have been implemented and tested locally; FEAT03 deployment verification remains pending. KiteSurf Store is an educational demonstration project that does not process real payments or fulfil physical orders.
+Payments are simulated using Stripe Test Mode. Stripe Checkout, verified payment webhooks, transactional stock management and order confirmation emails have been implemented and tested locally. FEAT03 deployment verification remains pending.
 
-Registered customers can already view and update their profiles, manage saved delivery addresses and delete their accounts. Order history is planned as part of FEAT03. Product catalogue administration uses Django Admin; a separate staff dashboard is outside the initial project scope.
+Registered customers can view and update their profiles, manage saved delivery addresses, reuse these addresses during checkout and delete their accounts. Customer order history and order details will be implemented in a separate feature (provisionally FEAT04).
+
+Product catalogue and order administration use Django Admin; a separate staff dashboard is outside the initial project scope.
+
+KiteSurf Store is an educational demonstration project that does not process real payments or fulfil physical orders. Customers are informed of the demonstration status through the shared footer, checkout page and order confirmation email.
 
 KiteSurf Store is being developed as an original Django application for the **Gateway Qualifications Level 5 Diploma in Web Application Development — Unit 4: Full Stack Frameworks with Django (F/650/3528)**.
 
@@ -216,7 +220,11 @@ Each user story is tracked in a GitHub Issue with acceptance criteria.
 
 Completed user stories include catalogue, product detail, shopping bag and customer account functionality (FEAT01 and FEAT02). See the corresponding implementation sections below.
 
-FEAT03 — Checkout, Stripe Payments and Orders is in progress. Stripe Checkout, verified payment webhooks and transactional stock deduction have been implemented and tested locally. Order confirmation emails, order history and final deployment verification remain outstanding.
+FEAT03 — Checkout, Stripe Payments and Orders has completed its planned local implementation and automated regression testing. Guest and registered checkout, Stripe Checkout, verified payment webhooks, transactional stock deduction, saved delivery address selection and order confirmation emails have been implemented.
+
+FEAT03 remains open pending deployment and verification on Heroku.
+
+Customer order history and order details (US11), including the associated ownership and privacy requirements of US25, will be implemented separately. US11 remains a Must Have requirement.
 
 Implementation details, automated tests and deployment verification are documented in the relevant sections of this README.
 
@@ -499,12 +507,14 @@ Order statuses are:
 - `PENDING` — Awaiting payment confirmation.
 - `PAID` — Payment verified and stock successfully deducted.
 - `STOCK_ISSUE` — Stripe has confirmed payment, but insufficient stock prevents order completion. No stock is deducted for that order, and administrative intervention is required.
-- `CANCELLED` — Checkout cancelled.
-- `EXPIRED` — Stripe Checkout Session expired.
+- `CANCELLED` — Status available for administrative or future cancellation workflows.
+- `EXPIRED` — Stripe Checkout Session expiration confirmed during a subsequent checkout attempt.
 
 The webhook uses row-level locking (`select_for_update()`), validates the combined quantity for each product across order items, and performs all-or-nothing stock deductions. Idempotent order status checks prevent repeat deductions on duplicate webhook delivery. The browser return URL cannot independently mark an order paid.
 
-**Known limitation:** Two customers can reach Stripe Checkout for the final item because stock is not reserved before payment. If both payments succeed, one order may become `STOCK_ISSUE`. This is a demonstration store using Stripe Test Mode; refunds and physical fulfilment are out of scope. Such orders require administrative review. PostgreSQL concurrency behaviour still requires dedicated verification; SQLite tests alone do not establish row-locking guarantees.
+**Known limitation:** Two customers can reach Stripe Checkout for the final available item because stock is not reserved before payment. If both payments succeed, one order may become `STOCK_ISSUE`. Such orders require administrative review.
+
+Concurrent stock deduction was verified separately using an isolated PostgreSQL database. Two concurrent webhook requests attempted to process orders for the same final unit of stock. One order became `PAID`, the other became `STOCK_ISSUE`, and the remaining stock was zero. This targeted verification complements the standard SQLite automated test suite.
 
 Historical orders preserve product names, quantities, prices and delivery details independently of subsequent changes to products, saved addresses or customer accounts.
 
@@ -584,7 +594,7 @@ The models implement the following rules:
 - Inactive products will be excluded from the public catalogue.
 - Each product can have multiple images but no more than one primary image.
 - Deleting a product cascades to its related `ProductImage` database records.
-- Products referenced by historical orders will be protected from deletion when the `OrderItem` relationship is implemented.
+- Products referenced by historical orders are protected from deletion through the `OrderItem` foreign key using `PROTECT`.
 
 These rules are implemented through Django model fields, database constraints and model properties. Catalogue filtering and public product visibility were subsequently implemented and tested during PLAN07.
 
@@ -740,7 +750,9 @@ Primary and outline-primary button styles have been implemented but have not yet
 | JavaScript | Client-side functionality |
 | AWS S3 | Static and product media file storage (verified) |
 | Heroku | Application hosting (initial deployment verified) |
-| Stripe Test Mode | Simulated payment processing (local integration verified) |
+| Stripe Test Mode | Simulated payment processing, Stripe Checkout Sessions and verified payment webhooks |
+| Stripe Python SDK | Server-side Stripe API integration and webhook signature verification |
+| Gmail SMTP | Account verification, password reset and order confirmation email delivery |
 | django-storages and boto3 | Django integration with Amazon S3 |
 | Gunicorn | Production application server |
 
@@ -806,6 +818,43 @@ To run the project locally:
    ```
 
    The development server uses the PostgreSQL database configured through `DATABASE_URL`.
+
+### Stripe Configuration
+
+Configure the following environment variables to enable simulated payments:
+
+```dotenv
+STRIPE_SECRET_KEY=your-stripe-test-secret-key
+STRIPE_WEBHOOK_SECRET=your-stripe-webhook-signing-secret
+```
+
+Use Stripe Test Mode credentials only. For local development, Stripe CLI can forward events to Django:
+
+```bash
+stripe listen --forward-to localhost:8000/checkout/webhook/
+```
+
+Use the signing secret provided by Stripe CLI locally. The deployed application requires its own webhook endpoint and signing secret configured through the Stripe Dashboard and Heroku Config Vars.
+
+The application processes `checkout.session.completed` and verifies payment status, currency and amount. Only card payments are enabled in the configured demonstration checkout.
+
+### Email Configuration
+
+SMTP delivery supports account verification, password reset and paid-order confirmation emails.
+
+```dotenv
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=your-email-address
+EMAIL_HOST_PASSWORD=your-google-app-password
+DEFAULT_FROM_EMAIL="KiteSurf Store <your-email-address>"
+```
+
+The configured Gmail account uses a Google App Password. Keep all credentials outside version control. The application defaults to Django's console email backend when SMTP is not configured. Automated tests use Django's in-memory email backend to prevent real email delivery.
+
+SMTP delivery was verified locally on 1 December 2026. Heroku SMTP configuration and verification remain pending.
 
 ### Database Configuration
 
@@ -907,16 +956,38 @@ Run the JavaScript test suite:
 npm test
 ```
 
-The shopping bag tests are located in `tests/js/bag.test.js`. They use a mocked Fetch API response to verify that the browser interface updates correctly; Django backend and session validation are tested separately in Python.
+The JavaScript tests are located in:
 
-**Latest confirmed JavaScript test run (23 November 2026):** 4 Jest tests passed (1 test suite).
+- `tests/js/bag.test.js` — shopping bag interactions and interface updates.
+- `tests/js/checkout.test.js` — checkout interactions, saved delivery address selection and accidental duplicate submission prevention.
 
-#### Latest Full Test Results — 27 November 2026
+The tests use Jest and jsdom. Backend validation, session handling and payment processing are tested separately in Python.
+
+**Latest confirmed JavaScript test run (1 December 2026):** 7 tests passed across 2 suites.
+
+#### Latest Full Test Results — 1 December 2026
 
 | Check | Result |
 | --- | --- |
-| Complete Django test suite | PASS — 215 tests, 14 subtests |
+| Complete Python suite (`pytest -q`) | PASS — 246 tests, 24 subtests |
+| Python test execution time | 7.55 seconds |
+| Jest (`npm test`) | PASS — 7 tests, 2 suites |
 | Django system checks | PASS — 0 issues |
+| Git whitespace validation | PASS |
+
+#### PostgreSQL Concurrency Verification — 1 December 2026
+
+A separate targeted test used an isolated local PostgreSQL 16 database and simulated two concurrent successful-payment webhook requests for orders competing for the final unit of a product.
+
+| Check | Result |
+| --- | --- |
+| Concurrent webhook requests processed | PASS |
+| One order became `PAID` | PASS |
+| One order became `STOCK_ISSUE` | PASS |
+| Final stock remained zero | PASS |
+| Confirmation email triggered only for the completed order | PASS |
+
+**Result:** 1 test passed in 0.45 seconds. Stripe event construction and email delivery were mocked. The temporary test was removed after verification and is not part of the permanent suite. This verifies the tested row-locking scenario, not comprehensive load testing.
 
 #### Shopping Bag Test Results — 23 November 2026
 
@@ -1081,14 +1152,14 @@ The customer-facing product catalogue, including product search and category fil
 
 The catalogue was manually verified on Heroku on 12 November 2026. Product listings, images, fallback images, stock availability, search, category filtering and combined filtering work as expected.
 
-Individual product detail pages were implemented and deployed during PLAN08. The session-based shopping bag, Header integration and responsive styling were completed in Issue #44, merged through PR #45 and verified on Heroku on 23 November 2026. Customer accounts were subsequently completed in FEAT02. Checkout and Stripe payment integration are in progress under FEAT03; local payment and stock-management tests have passed, but FEAT03 is not yet deployed and verified.
+Individual product detail pages were implemented and deployed during PLAN08. The session-based shopping bag, Header integration and responsive styling were completed in Issue #44, merged through PR #45 and verified on Heroku on 23 November 2026. Customer accounts were subsequently completed in FEAT02. FEAT03 checkout, Stripe payment processing, transactional stock management and order confirmation emails have completed planned local implementation and automated regression testing. Deployment and final verification on Heroku remain pending.
 
 #### Customer Accounts Deployment — 25 November 2026
 
 - FEAT02 was merged into `main` (merge commit `2360797`) and deployed to Heroku.
 - Registration, login, email verification, password reset, profile management, delivery address CRUD and account deletion were manually verified.
 - Final local checks: 174 Django tests passed, 6 subtests passed and Django system checks reported 0 issues.
-- Email messages currently use Django's console backend; real email delivery is not configured.
+- At the time of FEAT02 deployment, email messages used Django's console backend. SMTP delivery was subsequently implemented and verified locally during FEAT03.
 
 #### Shopping Bag Deployment — 23 November 2026
 
@@ -1250,7 +1321,7 @@ Form labels use Bootstrap's `visually-hidden` class to remain accessible to assi
 
 - Product detail pages are now implemented (PLAN08).
 - Product cards now link to their corresponding product detail pages.
-- Session-based shopping bag functionality, Header integration and responsive styling were completed in Issue #44 and verified on Heroku on 23 November 2026. Checkout integration is in progress under FEAT03.
+- Session-based shopping bag functionality, Header integration and responsive styling were completed in Issue #44 and verified on Heroku on 23 November 2026. Checkout integration has been implemented locally under FEAT03; deployment verification remains pending.
 - Price sorting and related products remain optional features.
 
 ### Deployment Status
@@ -1412,7 +1483,7 @@ The four Jest tests cover Header item-count updates, subtotal and total updates,
 - [x] Rerun the full Django and Jest test suites and Django system checks.
 - [x] Merge PR #45 into `main` and verify the deployed feature on Heroku.
 
-**Result:** Issue #44 is closed. Shopping Bag is completed, merged and deployed. Checkout, payment processing and order creation are developed separately under FEAT03 and remain in progress.
+**Result:** Issue #44 is closed. Shopping Bag is completed, merged and deployed. Checkout, payment processing and order creation have been implemented locally under FEAT03; deployment verification remains pending.
 
 ---
 
@@ -1433,7 +1504,7 @@ The `accounts` Django application provides registration, login, logout, mandator
 
 ### Email Configuration
 
-Email verification and password reset links are generated through `django-allauth`. The current deployment uses Django's **console email backend**, so messages appear in application logs rather than being delivered to customers. A transactional email service is required before real customer use.
+Email verification and password reset links are generated through `django-allauth`. The original FEAT02 deployment used Django's console email backend. Gmail SMTP delivery was subsequently implemented during FEAT03. Verification email delivery, password reset email delivery and successful password recovery were verified locally on 1 December 2026. Automated tests use the in-memory email backend. Heroku SMTP configuration and verification remain pending.
 
 ### Testing and Deployment
 
@@ -1445,53 +1516,158 @@ Email verification and password reset links are generated through `django-allaut
 
 FEAT02 was merged into `main` (merge commit `2360797`) and deployed to Heroku on 25 November 2026. The GitHub issue is closed.
 
-Checkout and order handling are being implemented under FEAT03; order history and final historical-order verification remain outstanding.
+Checkout and order creation have been implemented locally under FEAT03. Registered customers can reuse saved delivery addresses during checkout. Customer order history, order details and associated ownership checks will be implemented separately.
 
 ---
 
 ## Checkout, Stripe Payments and Orders
 
-**Status:** In progress — FEAT03 (local integration verified 27 November 2026; Heroku deployment pending).
+**Status:** Local implementation completed — FEAT03 (1 December 2026). Heroku deployment and verification pending.
 
 ### Implementation
 
-The dedicated `checkout` Django application integrates Stripe Checkout in **Test Mode** with local `Order` and `OrderItem` records. A pending order is created before redirecting to Stripe. The application retains purchased product names, quantities and prices in order items and stores Stripe Checkout Session and payment identifiers on the order. Orders can be inspected in Django Admin, including filtering by status. The customer-facing return page states that payment confirmation is being processed; returning from Stripe is not itself proof of payment.
+The dedicated `checkout` Django application provides guest and registered checkout, validated delivery information, order creation, Stripe payment processing and order confirmation emails. It integrates Stripe Checkout in Test Mode with the session-based shopping bag, product catalogue and customer accounts.
+
+### Order Models
+
+The `Order` and `OrderItem` models are implemented in `checkout/models.py`. Orders store a unique reference, an optional relationship to `CustomerProfile`, contact and UK delivery information, subtotal, delivery cost, final total, Stripe Checkout Session and payment reference fields, status and timestamps.
+
+Order items preserve product names, quantities and unit prices independently of future catalogue changes. Guest orders do not require an account. Orders and order items are accessible through Django Admin.
+
+### Checkout Forms and Customer Information
+
+The checkout ModelForm validates customer contact and UK delivery information server-side. Registered customers benefit from email prefilling, default delivery address prefilling and selection of alternative saved addresses. Delivery information remains editable before payment.
+
+JavaScript updates delivery fields immediately when a saved address is selected. A server-side selection mechanism remains available without JavaScript. Address selection is restricted to the authenticated customer's own addresses.
+
+### Shopping Bag and Order Totals
+
+Selected product IDs and quantities are retrieved from Django Sessions. Current prices are retrieved from the database rather than trusted from client-side input. Item subtotals and order totals use Python `Decimal`. UK delivery is free (£0.00).
+
+The checkout displays products, quantities, subtotals and the final total. Empty bags, missing or inactive products, invalid quantities and quantities exceeding stock cannot proceed to payment. Unavailable items can be removed from the bag. The Product Detail Page disables adding further units when the bag reaches the available stock limit.
+
+### Stripe Checkout Integration
+
+A pending local order and its items are created before establishing a Stripe Checkout Session. Validated product names, quantities and prices are sent to Stripe, and the session identifier is stored against the order.
+
+Customers are redirected to Stripe's hosted checkout interface. Card details are handled by Stripe, not stored by KiteSurf Store. Stripe Test Mode is used, with card payments enabled in the configured demonstration environment.
+
+Stripe API errors receive customer-facing feedback. If creation of a new session fails, the associated incomplete local order is removed and the shopping bag and submitted checkout details are preserved.
+
+### Checkout Session Reuse
+
+The application tracks the active checkout order in the customer's Django session.
+
+- Matching open Stripe Checkout Sessions are reused when contact details, delivery information, products, quantities and prices remain unchanged.
+- When checkout information changes, the previous open session is expired before a replacement is created.
+- If Stripe reports that a previous session has expired, its pending order is marked `EXPIRED` and a new checkout can be created.
+- Previously completed payments are directed to the payment confirmation flow rather than immediately creating another payment attempt.
+
+JavaScript disables the payment button after submission to prevent accidental repeated submissions and restores it when the customer returns using browser navigation.
 
 ### Stock and Payment Confirmation
 
-Stock is validated before checkout but **not reserved** while a Stripe Checkout Session is open. After Stripe sends a signed successful-payment event, the webhook verifies the payment status, GBP currency and paid amount against the stored order total before checking the order and current stock. Within a database transaction it locks the relevant rows, aggregates quantities for repeated product entries, and either deducts all required stock and sets the order to `PAID`, or deducts nothing and sets `STOCK_ISSUE`. Duplicate webhook deliveries do not deduct stock again.
+Stock is validated before checkout but is not reserved while a Stripe Checkout Session is open.
 
-This approach prevents negative stock and partial deductions but **does not guarantee that every successfully paid order can be fulfilled**: concurrent customers may pay for the last available unit before either webhook completes. The second order can receive `STOCK_ISSUE`. This status indicates a verified successful payment without sufficient stock to complete the order; no stock is deducted for that order and administrative intervention is required. The demonstration does not process real payments or ship goods, and automated refund processing is outside scope. PostgreSQL concurrency testing remains outstanding.
+The webhook verifies the signature of `checkout.session.completed` events, checks payment status, matches the Stripe session to the local order, and validates GBP currency and the paid amount against the stored order total.
+
+Within a database transaction, row-level locking (`select_for_update()`) and aggregation of repeated product quantities ensure all-or-nothing stock deduction. If sufficient stock exists, the order becomes `PAID`. Otherwise, it becomes `STOCK_ISSUE` and no stock is deducted for that order.
+
+Duplicate webhook deliveries do not repeat stock deductions or confirmation email processing. Browser redirects cannot independently mark orders as paid.
+
+Concurrent customers may reach Stripe Checkout for the final unit because stock is not reserved before payment. Transactional stock management prevents negative stock and partial deductions. `STOCK_ISSUE` orders require administrative review.
+
+### Payment Feedback
+
+Dedicated success and cancellation pages provide customer feedback. The confirmation page checks the associated local order and displays confirmed payment information only after the order becomes `PAID`. Pending confirmation receives separate feedback and a limited number of automatic page refreshes.
+
+The shopping bag is cleared after verified successful payment when its contents match the purchased items. Returning from Stripe without paying does not confirm an order or deduct stock. Declined card payments receive feedback through Stripe Checkout.
 
 ### Cancellation and Expiration Scope
 
-The next FEAT03 step is to verify the Stripe `cancel_url` return flow using TDD. A customer who returns without paying should see clear cancellation feedback and retain their shopping bag for another attempt. A cancellation return must not mark an order `PAID` or deduct stock; the browser redirect alone is not trusted as proof of a payment outcome.
+Customers returning without completing payment receive cancellation feedback and retain their shopping bag. The browser return does not independently change the local order status.
 
-Automatic handling of Stripe `checkout.session.expired` events is **out of scope** for this educational implementation. Because pending orders do not reserve inventory, expiration does not require stock release. An abandoned or expired unpaid Checkout Session may therefore leave its local order in `PENDING`; the existing `EXPIRED` status is retained for possible future implementation. This is a documented limitation, not a claim that expiration handling has been implemented.
+Matching open sessions can be reused. Outdated or expired sessions are handled during subsequent checkout attempts. Automatic processing of `checkout.session.expired` webhook events is outside scope, so abandoned unpaid orders may remain `PENDING` until a subsequent attempt or administrative review. Pending orders do not reserve stock, so no stock release is required.
 
-### Verified Local Testing — 27 November 2026
+Asynchronous payment methods are outside scope; the configured demonstration checkout uses cards only.
+
+### Order Confirmation Emails
+
+Confirmation emails are triggered using Django's `transaction.on_commit()` after verified payment and successful stock deduction. They are sent to the submitted checkout email address for guest and registered orders.
+
+Emails include the customer name, unique order reference, products, quantities, unit prices, subtotal, delivery cost, final GBP total, delivery address and a short demonstration-order notice.
+
+Duplicate webhook processing does not trigger another confirmation email. Delivery failures are logged without reversing the completed payment or stock transaction. Gmail SMTP delivery has been verified locally.
+
+### Demonstration Store Notices
+
+Short notices in the shared footer, checkout page and order confirmation email explain that no real payments or physical fulfilment take place. These notices preserve the professional storefront design while making the demonstration environment clear.
+
+### Automated Testing
+
+The automated suite covers order models, historical order information, checkout validation, guest and registered checkout, saved address selection and ownership, product availability, quantity validation, server-side totals, Stripe Session creation, Stripe API errors, session reuse and expiration, webhook signature and payment validation, transactional stock deduction, insufficient stock, duplicate webhook processing, payment feedback, shopping bag clearing, email generation and JavaScript checkout interactions.
+
+#### Final Local Test Results — 1 December 2026
 
 | Check | Result |
 | --- | --- |
-| Complete Django suite (`pytest -q`) | PASS — 215 tests, 14 subtests |
+| Complete Python suite | PASS — 246 tests, 24 subtests |
+| Jest | PASS — 7 tests, 2 suites |
 | Django system checks | PASS — 0 issues |
-| Stripe Test Mode payment and webhook | PASS — manually verified with Stripe CLI |
-| Successful payment updates order to `PAID` | PASS — manual verification |
-| Successful payment deducts stock | PASS — manual verification |
-| Stock reduced during Stripe Checkout | PASS — manual verification: order became `STOCK_ISSUE`, stock unchanged |
-| Duplicate webhook and duplicate order-item handling | PASS — automated tests |
-| PostgreSQL concurrent webhook processing | NOT YET VERIFIED |
-| Heroku Stripe checkout and production webhook | NOT YET VERIFIED |
+| Git whitespace validation | PASS |
+| Separate PostgreSQL concurrency verification | PASS — 1 targeted test |
 
-### Remaining Work
+The temporary PostgreSQL concurrency test is not part of the permanent suite. See the Development section for its scope and results.
 
-- Verify Stripe Checkout cancellation return, clear feedback, preserved shopping bag and no stock deduction (TDD); verify relevant asynchronous payment outcomes and failure feedback. Expiration webhook handling is intentionally out of scope.
-- Verify clearing the shopping bag after confirmed payment.
-- Configure real transactional email delivery and implement paid-order confirmation emails.
-- Implement authenticated order history, order details and ownership checks.
-- Define administrative handling of `STOCK_ISSUE` orders.
-- Test concurrent stock updates using an isolated PostgreSQL test database.
-- Complete manual regression testing and deploy/verify FEAT03 on Heroku.
+### Manual Functional Testing
+
+The following scenarios were verified during local development.
+
+| Scenario | Result |
+| --- | --- |
+| Guest and registered checkout | PASS |
+| Default and alternative saved delivery address selection | PASS |
+| Immediate delivery field updates | PASS |
+| Stripe Test Mode payment and verified webhook | PASS |
+| Successful order status update and stock deduction | PASS |
+| Insufficient stock after payment | PASS |
+| Stripe Checkout cancellation and retained bag | PASS |
+| Declined card payment | PASS |
+| Stock unchanged and bag retained after declined payment | PASS |
+| No confirmation email after declined payment | PASS |
+| Repeated unchanged checkout reuses existing order | PASS |
+| Changed delivery details create replacement checkout | PASS |
+| Changed quantities create replacement checkout | PASS |
+| Shopping bag cleared after confirmed payment | PASS |
+| Payment confirmation page refresh | PASS |
+| Subsequent purchase creates a new order | PASS |
+| Order confirmation email delivery, reference and details | PASS |
+| Account verification email delivery | PASS |
+| Password reset email delivery and password recovery | PASS |
+| Order records accessible through Django Admin | PASS |
+
+### Known Limitations and Future Improvements
+
+- Pending orders do not reserve stock before payment.
+- Abandoned checkout sessions are not automatically expired in the local database through webhook events.
+- Session reuse reduces repeated order creation but does not provide comprehensive protection against simultaneous checkout submissions.
+- Dedicated checkout rate limiting is outside the current implementation.
+- Asynchronous payment methods are not enabled.
+- Customer order history and order detail pages will be implemented separately (US11 and associated US25 requirements).
+
+### Deployment Status
+
+FEAT03 has completed its planned local implementation and automated regression testing. The following tasks remain outstanding:
+
+- Configure SMTP environment variables on Heroku.
+- Merge the feature branch into `main` and deploy.
+- Verify Stripe Checkout and the deployed webhook endpoint.
+- Verify order creation, payment confirmation and stock deduction on Heroku.
+- Verify SMTP delivery and deployed account email links.
+- Verify customer-facing payment feedback and responsive layouts.
+- Review Heroku application logs.
+
+**FEAT03 remains open until deployment and final verification are completed.**
 
 ---
 
