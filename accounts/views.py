@@ -195,3 +195,18 @@ def order_history(request):
         "accounts/order_history.html",
         {"orders": orders},
     )
+
+
+@login_required(login_url="account_login")
+def order_detail(request, order_number):
+    """Display details of an order belonging to the customer."""
+    order = get_object_or_404(
+        request.user.customer_profile.orders.prefetch_related("items"),
+        order_number=order_number,
+    )
+
+    return render(
+        request,
+        "accounts/order_detail.html",
+        {"order": order},
+    )
