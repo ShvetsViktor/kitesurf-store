@@ -25,3 +25,5 @@ Delivery Address:
 Thank you for shopping with KiteSurf Store!
 
 KiteSurf Store Team
+
+This is a test order. No payment has been collected and no goods will be dispatched.
