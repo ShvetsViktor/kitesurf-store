@@ -181,3 +181,17 @@ def account_delete(request):
         request,
         "accounts/account_confirm_delete.html",
     )
+
+
+@login_required(login_url="account_login")
+def order_history(request):
+    """Display orders belonging to the authenticated customer."""
+    orders = request.user.customer_profile.orders.order_by(
+        "-created_at"
+    )
+
+    return render(
+        request,
+        "accounts/order_history.html",
+        {"orders": orders},
+    )
