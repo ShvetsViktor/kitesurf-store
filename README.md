@@ -10,9 +10,9 @@ KiteSurf Store is a full-stack e-commerce web application under active developme
 
 The website provides a straightforward shopping experience, allowing customers to explore equipment categories, search and filter products, view detailed product information, manage a shopping bag and complete purchases securely as guests or registered customers.
 
-Payments are simulated using Stripe Test Mode. Stripe Checkout, verified payment webhooks, transactional stock management and order confirmation emails have been implemented and tested locally. FEAT03 deployment verification remains pending.
+Payments are simulated using Stripe Test Mode. Stripe Checkout, verified payment webhooks, transactional stock management and order confirmation emails have been implemented, tested locally and verified on Heroku.
 
-Registered customers can view and update their profiles, manage saved delivery addresses, reuse these addresses during checkout and delete their accounts. Customer order history and order details will be implemented in a separate feature (provisionally FEAT04).
+Registered customers can view and update their profiles, manage saved delivery addresses, reuse these addresses during checkout and delete their accounts. Customer order history and order details will be implemented in a separate feature (FEAT04).
 
 Product catalogue and order administration use Django Admin; a separate staff dashboard is outside the initial project scope.
 
@@ -220,9 +220,9 @@ Each user story is tracked in a GitHub Issue with acceptance criteria.
 
 Completed user stories include catalogue, product detail, shopping bag and customer account functionality (FEAT01 and FEAT02). See the corresponding implementation sections below.
 
-FEAT03 — Checkout, Stripe Payments and Orders has completed its planned local implementation and automated regression testing. Guest and registered checkout, Stripe Checkout, verified payment webhooks, transactional stock deduction, saved delivery address selection and order confirmation emails have been implemented.
+FEAT03 — Checkout, Stripe Payments and Orders has completed implementation, automated regression testing and Heroku deployment verification. Guest and registered checkout, Stripe Checkout, verified payment webhooks, transactional stock deduction, saved delivery address selection and order confirmation emails have been implemented.
 
-FEAT03 remains open pending deployment and verification on Heroku.
+FEAT03 was merged into `main` through PR #50 and verified on Heroku on 1 December 2026.
 
 Customer order history and order details (US11), including the associated ownership and privacy requirements of US25, will be implemented separately. US11 remains a Must Have requirement.
 
@@ -854,7 +854,7 @@ DEFAULT_FROM_EMAIL="KiteSurf Store <your-email-address>"
 
 The configured Gmail account uses a Google App Password. Keep all credentials outside version control. The application defaults to Django's console email backend when SMTP is not configured. Automated tests use Django's in-memory email backend to prevent real email delivery.
 
-SMTP delivery was verified locally on 1 December 2026. Heroku SMTP configuration and verification remain pending.
+SMTP delivery was verified locally on 1 December 2026. SMTP was also configured and verified on Heroku on 1 December 2026.
 
 ### Database Configuration
 
@@ -1152,7 +1152,7 @@ The customer-facing product catalogue, including product search and category fil
 
 The catalogue was manually verified on Heroku on 12 November 2026. Product listings, images, fallback images, stock availability, search, category filtering and combined filtering work as expected.
 
-Individual product detail pages were implemented and deployed during PLAN08. The session-based shopping bag, Header integration and responsive styling were completed in Issue #44, merged through PR #45 and verified on Heroku on 23 November 2026. Customer accounts were subsequently completed in FEAT02. FEAT03 checkout, Stripe payment processing, transactional stock management and order confirmation emails have completed planned local implementation and automated regression testing. Deployment and final verification on Heroku remain pending.
+Individual product detail pages were implemented and deployed during PLAN08. The session-based shopping bag, Header integration and responsive styling were completed in Issue #44, merged through PR #45 and verified on Heroku on 23 November 2026. Customer accounts were subsequently completed in FEAT02. FEAT03 checkout, Stripe payment processing, transactional stock management and order confirmation emails were implemented, tested and verified on Heroku on 1 December 2026.
 
 #### Customer Accounts Deployment — 25 November 2026
 
@@ -1321,7 +1321,7 @@ Form labels use Bootstrap's `visually-hidden` class to remain accessible to assi
 
 - Product detail pages are now implemented (PLAN08).
 - Product cards now link to their corresponding product detail pages.
-- Session-based shopping bag functionality, Header integration and responsive styling were completed in Issue #44 and verified on Heroku on 23 November 2026. Checkout integration has been implemented locally under FEAT03; deployment verification remains pending.
+- Session-based shopping bag functionality, Header integration and responsive styling were completed in Issue #44 and verified on Heroku on 23 November 2026. Checkout integration was implemented and verified on Heroku under FEAT03.
 - Price sorting and related products remain optional features.
 
 ### Deployment Status
@@ -1483,7 +1483,7 @@ The four Jest tests cover Header item-count updates, subtotal and total updates,
 - [x] Rerun the full Django and Jest test suites and Django system checks.
 - [x] Merge PR #45 into `main` and verify the deployed feature on Heroku.
 
-**Result:** Issue #44 is closed. Shopping Bag is completed, merged and deployed. Checkout, payment processing and order creation have been implemented locally under FEAT03; deployment verification remains pending.
+**Result:** Issue #44 is closed. Shopping Bag is completed, merged and deployed. Checkout, payment processing and order creation were implemented and verified on Heroku under FEAT03.
 
 ---
 
@@ -1504,7 +1504,7 @@ The `accounts` Django application provides registration, login, logout, mandator
 
 ### Email Configuration
 
-Email verification and password reset links are generated through `django-allauth`. The original FEAT02 deployment used Django's console email backend. Gmail SMTP delivery was subsequently implemented during FEAT03. Verification email delivery, password reset email delivery and successful password recovery were verified locally on 1 December 2026. Automated tests use the in-memory email backend. Heroku SMTP configuration and verification remain pending.
+Email verification and password reset links are generated through `django-allauth`. The original FEAT02 deployment used Django's console email backend. Gmail SMTP delivery was subsequently implemented during FEAT03. Verification email delivery, password reset email delivery and successful password recovery were verified locally on 1 December 2026. Automated tests use the in-memory email backend. SMTP was also configured and verified on Heroku on 1 December 2026.
 
 ### Testing and Deployment
 
@@ -1516,13 +1516,13 @@ Email verification and password reset links are generated through `django-allaut
 
 FEAT02 was merged into `main` (merge commit `2360797`) and deployed to Heroku on 25 November 2026. The GitHub issue is closed.
 
-Checkout and order creation have been implemented locally under FEAT03. Registered customers can reuse saved delivery addresses during checkout. Customer order history, order details and associated ownership checks will be implemented separately.
+Checkout and order creation were implemented and verified on Heroku under FEAT03. Registered customers can reuse saved delivery addresses during checkout. Customer order history, order details and associated ownership checks will be implemented separately.
 
 ---
 
 ## Checkout, Stripe Payments and Orders
 
-**Status:** Local implementation completed — FEAT03 (1 December 2026). Heroku deployment and verification pending.
+**Status:** Completed — FEAT03, deployed and verified on Heroku (1 December 2026).
 
 ### Implementation
 
@@ -1597,7 +1597,7 @@ Confirmation emails are triggered using Django's `transaction.on_commit()` after
 
 Emails include the customer name, unique order reference, products, quantities, unit prices, subtotal, delivery cost, final GBP total, delivery address and a short demonstration-order notice.
 
-Duplicate webhook processing does not trigger another confirmation email. Delivery failures are logged without reversing the completed payment or stock transaction. Gmail SMTP delivery has been verified locally.
+Duplicate webhook processing does not trigger another confirmation email. Delivery failures are logged without reversing the completed payment or stock transaction. Gmail SMTP delivery has been verified locally and on Heroku.
 
 ### Demonstration Store Notices
 
@@ -1657,17 +1657,23 @@ The following scenarios were verified during local development.
 
 ### Deployment Status
 
-FEAT03 has completed its planned local implementation and automated regression testing. The following tasks remain outstanding:
+FEAT03 was merged into `main` through PR #50, deployed to Heroku and verified on 1 December 2026.
 
-- Configure SMTP environment variables on Heroku.
-- Merge the feature branch into `main` and deploy.
-- Verify Stripe Checkout and the deployed webhook endpoint.
-- Verify order creation, payment confirmation and stock deduction on Heroku.
-- Verify SMTP delivery and deployed account email links.
-- Verify customer-facing payment feedback and responsive layouts.
-- Review Heroku application logs.
+| Deployment verification | Result |
+| --- | --- |
+| Guest and registered checkout, saved address selection and totals | PASS |
+| Stripe Test Mode payment, webhook and order status | PASS |
+| Stock deduction and shopping bag clearing | PASS |
+| Declined payment, cancellation and shopping bag retention | PASS |
+| Checkout Session reuse and replacement | PASS |
+| Order confirmation email delivery | PASS |
+| Account verification and password reset via HTTPS links | PASS |
+| Responsive layouts and customer-facing feedback | PASS |
+| Logout repeat verification | PASS |
 
-**FEAT03 remains open until deployment and final verification are completed.**
+The reviewed Heroku logs contained four successful Stripe webhook responses (HTTP 200) and no HTTP 500 responses. Two logout requests returned HTTP 403; logout passed on repeat manual verification. The cause of the earlier responses was not established. Requests for `/favicon.ico` returned HTTP 404; favicon setup remains a minor visual refinement.
+
+**FEAT03 is complete.** Customer order history and order details remain in FEAT04.
 
 ---
 
