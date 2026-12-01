@@ -18,6 +18,108 @@ from .models import Order, OrderItem
 logger = logging.getLogger(__name__)
 
 
+def _order_matches_checkout(order, form, bag_details):
+    """Check whether an existing order matches current checkout details."""
+    for field in form.Meta.fields:
+        if getattr(order, field) != form.cleaned_data[field]:
+            return False
+
+    if order.grand_total != bag_details["total"]:
+        return False
+
+    existing_items = sorted(
+        (
+            item.product_id,
+            item.product_name,
+            item.quantity,
+            item.price,
+        )
+        for item in order.items.all()
+    )
+
+    current_items = sorted(
+        (
+            item["product"].pk,
+            item["product"].name,
+            item["quantity"],
+            item["product"].price,
+        )
+        for item in bag_details["items"]
+    )
+
+    return existing_items == current_items
+
+
+def _reuse_checkout_session(request, profile, form, bag_details):
+    """Reuse a matching open session or expire an outdated session."""
+    checkout_order_id = request.session.get("checkout_order_id")
+
+    if not checkout_order_id:
+        return None
+
+    order = Order.objects.filter(
+        pk=checkout_order_id,
+        customer=profile,
+    ).prefetch_related("items").first()
+
+    if order is None or not order.stripe_session_id:
+        return None
+
+    if order.status == Order.Status.PAID:
+        return redirect(
+            reverse("checkout_success")
+            + f"?session_id={order.stripe_session_id}"
+        )
+
+    if order.status == Order.Status.STOCK_ISSUE:
+        form.add_error(
+            None,
+            "Your previous payment requires review. "
+            "Please contact us before paying again.",
+        )
+        return None
+
+    if order.status != Order.Status.PENDING:
+        return None
+
+    stripe_session = stripe.checkout.Session.retrieve(
+        order.stripe_session_id
+    )
+
+    if (
+        stripe_session.payment_status == "paid"
+        or stripe_session.status == "complete"
+    ):
+        return redirect(
+            reverse("checkout_success")
+            + f"?session_id={order.stripe_session_id}"
+        )
+
+    if stripe_session.status == "open":
+        if _order_matches_checkout(order, form, bag_details):
+            return redirect(stripe_session.url)
+
+        stripe_session = stripe.checkout.Session.expire(
+            order.stripe_session_id
+        )
+
+    if stripe_session.status == "expired":
+        Order.objects.filter(
+            pk=order.pk,
+            status=Order.Status.PENDING,
+        ).update(status=Order.Status.EXPIRED)
+
+        return None
+
+    form.add_error(
+        None,
+        "Unable to verify your previous payment session. "
+        "Please try again.",
+    )
+
+    return None
+
+
 def checkout(request):
     """Display checkout form and create pending orders."""
     bag = request.session.get("bag", {})
@@ -54,6 +156,32 @@ def checkout(request):
         form = CheckoutForm(request.POST)
 
         if form.is_valid():
+            stripe.api_key = settings.STRIPE_SECRET_KEY
+
+            try:
+                existing_response = _reuse_checkout_session(
+                    request,
+                    profile,
+                    form,
+                    bag_details,
+                )
+
+            except stripe.StripeError:
+                logger.exception(
+                    "Failed to verify existing Stripe Checkout Session"
+                )
+
+                form.add_error(
+                    None,
+                    "Unable to verify your previous payment session. "
+                    "Please try again.",
+                )
+
+            else:
+                if existing_response is not None:
+                    return existing_response
+
+        if form.is_valid():
             with transaction.atomic():
                 order = form.save(commit=False)
 
@@ -74,8 +202,6 @@ def checkout(request):
                         quantity=item["quantity"],
                         price=item["product"].price,
                     )
-
-            stripe.api_key = settings.STRIPE_SECRET_KEY
 
             line_items = []
 
@@ -230,6 +356,22 @@ def checkout_success(request):
                 and request.session.get("bag", {}) == checkout_bag
             ):
                 request.session.pop("bag", None)
+
+                request.session.pop("checkout_order_id", None)
+                request.session.pop("checkout_bag", None)
+
+                request.session["confirmed_checkout_order_id"] = order.pk
+
+    elif stripe_session_id:
+        order = Order.objects.filter(
+            pk=request.session.get("confirmed_checkout_order_id"),
+            stripe_session_id=stripe_session_id,
+            status=Order.Status.PAID,
+        ).first()
+
+        if order is not None:
+            payment_confirmed = True
+            order_number = order.order_number
 
     return render(
         request,
