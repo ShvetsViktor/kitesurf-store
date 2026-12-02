@@ -1513,6 +1513,48 @@ The `accounts` Django application provides registration, login, logout, mandator
 - Authentication and ownership checks prevent customers from accessing or changing another customer's addresses.
 - Account deletion requires password confirmation and removes the associated profile and saved addresses.
 
+### Personal Data Retention
+
+Customers can permanently delete their accounts through the account deletion page. Account deletion requires authentication, explicit confirmation and verification of the customer's current password.
+
+#### Deleted Data
+
+When a customer deletes their account, the following records are removed:
+
+- Django user account, including authentication credentials and personal profile information.
+- Associated CustomerProfile record.
+- All saved DeliveryAddress records associated with the customer profile.
+
+The customer is logged out as part of the account deletion process.
+
+#### Retained Order Data
+
+Historical order records are retained independently of customer accounts to preserve transaction history, order integrity and payment reconciliation information.
+
+Retained order information includes:
+
+- Order reference and timestamps.
+- Customer name, email address and telephone number, where provided.
+- Delivery address recorded at checkout.
+- Product names, quantities and purchase prices.
+- Order totals and delivery costs.
+- Order and payment status.
+- Stripe payment and checkout session references, where available.
+
+The relationship between Order and CustomerProfile uses a nullable foreign key with `on_delete=models.SET_NULL`.
+
+When the customer profile is deleted, the associated orders remain intact, but their customer relationship is set to NULL.
+
+Historical orders are not automatically associated with newly registered accounts using the same email address.
+
+#### Retention Scope
+
+Account deletion removes account-related records but does not anonymise or erase personal information stored within historical orders.
+
+KiteSurf Store is an educational demonstration project operating with Stripe Test Mode. Historical order information is retained to demonstrate order management, transaction integrity and payment reconciliation.
+
+The current implementation does not automatically expire historical order records after a defined retention period. A production deployment would require an appropriate retention schedule and a review of applicable data protection obligations.
+
 ### Email Configuration
 
 Email verification and password reset links are generated through `django-allauth`. The original FEAT02 deployment used Django's console email backend. Gmail SMTP delivery was subsequently implemented during FEAT03. Verification email delivery, password reset email delivery and successful password recovery were verified locally on 1 December 2026. Automated tests use the in-memory email backend. SMTP was also configured and verified on Heroku on 1 December 2026.
