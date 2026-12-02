@@ -102,6 +102,20 @@ class OrderHistoryTests(TestCase):
             "You have not placed any orders yet.",
         )
 
+    def test_profile_contains_order_history_link(self):
+        """Verify customers can access order history from their profile."""
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("customer_profile"))
+
+        history_url = reverse("order_history")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{history_url}"',
+        )
+
 
 class OrderDetailTests(TestCase):
     """Test customer order details and access restrictions."""

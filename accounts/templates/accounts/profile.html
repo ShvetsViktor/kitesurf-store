@@ -45,17 +45,34 @@
                     Save Changes
                 </button>
             </form>
+
             <div class="mt-4 pt-3 border-top">
                 <h2 class="h5 mb-3">Delivery Addresses</h2>
-            
+
                 <p class="text-muted">
                     Manage your saved delivery addresses for faster checkout.
                 </p>
-            
+
                 <a href="{% url 'address_list' %}" class="btn btn-outline-primary">
                     My Addresses
                 </a>
             </div>
+
+            <div class="mt-4 pt-3 border-top">
+                <h2 class="h5 mb-3">Order History</h2>
+
+                <p class="text-muted">
+                    View your previous orders, order statuses and purchase details.
+                </p>
+
+                <a
+                    href="{% url 'order_history' %}"
+                    class="btn btn-outline-primary"
+                >
+                    My Orders
+                </a>
+            </div>
+
             <hr class="my-4">
 
             <div class="mt-4">
