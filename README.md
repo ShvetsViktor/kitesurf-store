@@ -1,6 +1,6 @@
 # KiteSurf Store — Kitesurfing Equipment E-commerce Website
 
-**Project Status:** In Development
+**Project Status:** Feature implementation complete locally — final verification and documentation in progress
 
 **Live Website:** https://kitesurf-store-0b61f643c595.herokuapp.com/
 
@@ -12,7 +12,7 @@ The website provides a straightforward shopping experience, allowing customers t
 
 Payments are simulated using Stripe Test Mode. Stripe Checkout, verified payment webhooks, transactional stock management and order confirmation emails have been implemented, tested locally and verified on Heroku.
 
-Registered customers can view and update their profiles, manage saved delivery addresses, reuse these addresses during checkout and delete their accounts. Customer order history and order details will be implemented in a separate feature (FEAT04).
+Registered customers can view and update their profiles, manage saved delivery addresses, reuse these addresses during checkout and delete their accounts. Customer order history and order details are implemented and verified locally under FEAT04; deployment verification is pending.
 
 Product catalogue and order administration use Django Admin; a separate staff dashboard is outside the initial project scope.
 
@@ -35,7 +35,8 @@ KiteSurf Store is being developed as an original Django application for the **Ga
 9. [Shopping Bag](#shopping-bag)
 10. [Customer Accounts](#customer-accounts)
 11. [Checkout, Stripe Payments and Orders](#checkout-stripe-payments-and-orders)
-12. [AI Tools Usage](#ai-tools-usage)
+12. [Customer Order History and Order Details](#customer-order-history-and-order-details)
+13. [AI Tools Usage](#ai-tools-usage)
 
 Additional sections will be added as development progresses.
 
@@ -194,6 +195,8 @@ No features are currently assigned to this priority. The initial development pla
 
 ### Could Have
 
+The following originally optional user stories are excluded from the final development scope by project decision on 1 December 2026. They are retained here for planning traceability.
+
 | ID | User Story |
 |---|---|
 | US22 | As a visitor, I want to sort products by price so that I can compare equipment within my budget. |
@@ -224,11 +227,11 @@ FEAT03 — Checkout, Stripe Payments and Orders has completed implementation, au
 
 FEAT03 was merged into `main` through PR #50 and verified on Heroku on 1 December 2026.
 
-Customer order history and order details (US11), including the associated ownership and privacy requirements of US25, will be implemented separately. US11 remains a Must Have requirement.
+FEAT04 implements customer order history and order details (US11), including the associated ownership and privacy requirements of US25. Implementation and local verification are complete; merge and Heroku verification remain pending.
 
 Implementation details, automated tests and deployment verification are documented in the relevant sections of this README.
 
-Development will continue with the remaining Must Have requirements.
+The agreed feature implementation is complete locally. Final assessment criteria auditing, regression testing and documentation remain.
 
 ---
 
@@ -272,9 +275,7 @@ The order of features listed above reflects the customer shopping experience rat
 
 Implementation priorities are defined in the User Stories and Prioritisation section.
 
-Optional features, including price sorting and related products, will only be considered after essential functionality has been completed.
-
-Google OAuth authentication is also planned as an optional feature and will only be implemented after essential functionality is complete.
+Price sorting (US22), related products (US23) and Google sign-in (US29) are excluded from the final development scope.
 
 ### 3. Structure
 
@@ -309,6 +310,7 @@ KiteSurf Store
     │   ├── Edit Address
     │   └── Delete Address
     ├── Order History
+    │   └── Order Details
     └── Delete Account
 
 Django Admin (/admin/) [Staff Only]
@@ -331,7 +333,7 @@ Search and filtering are catalogue functions, not standalone pages. Guest checko
 
 #### Registered Customer Journey
 
-Registered customers can register, verify their email, log in, recover a forgotten password, update their profile, manage saved delivery addresses, view their own order history and delete their account. Google sign-in remains optional (US29).
+Registered customers can register, verify their email, log in, recover a forgotten password, update their profile, manage saved delivery addresses, view their own order history and delete their account. Google sign-in (US29) is outside the final scope.
 
 #### Access and Data Protection
 
@@ -450,7 +452,7 @@ Implementation and testing will cover semantic HTML, meaningful image alternativ
 
 #### Design Scope
 
-The wireframes and visual design concept are planning artefacts. Optional elements appearing in these images do not become project requirements. Implementation remains governed by the [User Stories and Prioritisation](#user-stories-and-prioritisation) section; price sorting (US22), related products (US23) and Google sign-in (US29) remain optional.
+The wireframes and visual design concept are planning artefacts. Optional elements appearing in these images do not become project requirements. Implementation remains governed by the [User Stories and Prioritisation](#user-stories-and-prioritisation) section; price sorting (US22), related products (US23) and Google sign-in (US29) are excluded from the final scope.
 
 ---
 
@@ -963,17 +965,18 @@ The JavaScript tests are located in:
 
 The tests use Jest and jsdom. Backend validation, session handling and payment processing are tested separately in Python.
 
-**Latest confirmed JavaScript test run (1 December 2026):** 7 tests passed across 2 suites.
+**Latest confirmed JavaScript test run (2 December 2026):** 7 tests passed across 2 suites.
 
-#### Latest Full Test Results — 1 December 2026
+#### Latest Full Test Results — 2 December 2026
 
 | Check | Result |
 | --- | --- |
-| Complete Python suite (`pytest -q`) | PASS — 246 tests, 24 subtests |
-| Python test execution time | 7.55 seconds |
+| Complete Python suite (`pytest -q`) | PASS — 258 tests, 24 subtests |
+| Python test execution time | 9.89 seconds |
 | Jest (`npm test`) | PASS — 7 tests, 2 suites |
 | Django system checks | PASS — 0 issues |
 | Git whitespace validation | PASS |
+| Migration consistency | PASS — no changes detected |
 
 #### PostgreSQL Concurrency Verification — 1 December 2026
 
@@ -1322,7 +1325,7 @@ Form labels use Bootstrap's `visually-hidden` class to remain accessible to assi
 - Product detail pages are now implemented (PLAN08).
 - Product cards now link to their corresponding product detail pages.
 - Session-based shopping bag functionality, Header integration and responsive styling were completed in Issue #44 and verified on Heroku on 23 November 2026. Checkout integration was implemented and verified on Heroku under FEAT03.
-- Price sorting and related products remain optional features.
+- Price sorting and related products are outside the final scope.
 
 ### Deployment Status
 
@@ -1516,7 +1519,7 @@ Email verification and password reset links are generated through `django-allaut
 
 FEAT02 was merged into `main` (merge commit `2360797`) and deployed to Heroku on 25 November 2026. The GitHub issue is closed.
 
-Checkout and order creation were implemented and verified on Heroku under FEAT03. Registered customers can reuse saved delivery addresses during checkout. Customer order history, order details and associated ownership checks will be implemented separately.
+Checkout and order creation were implemented and verified on Heroku under FEAT03. Registered customers can reuse saved delivery addresses during checkout. Customer order history, order details and associated ownership checks are implemented and verified locally under FEAT04.
 
 ---
 
@@ -1653,7 +1656,7 @@ The following scenarios were verified during local development.
 - Session reuse reduces repeated order creation but does not provide comprehensive protection against simultaneous checkout submissions.
 - Dedicated checkout rate limiting is outside the current implementation.
 - Asynchronous payment methods are not enabled.
-- Customer order history and order detail pages will be implemented separately (US11 and associated US25 requirements).
+- Customer order history and order detail pages are implemented under FEAT04; Heroku verification is pending.
 
 ### Deployment Status
 
@@ -1673,7 +1676,61 @@ FEAT03 was merged into `main` through PR #50, deployed to Heroku and verified on
 
 The reviewed Heroku logs contained four successful Stripe webhook responses (HTTP 200) and no HTTP 500 responses. Two logout requests returned HTTP 403; logout passed on repeat manual verification. The cause of the earlier responses was not established. Requests for `/favicon.ico` returned HTTP 404; favicon setup remains a minor visual refinement.
 
-**FEAT03 is complete.** Customer order history and order details remain in FEAT04.
+**FEAT03 is complete.** Customer order history and order details have subsequently been implemented under FEAT04.
+
+---
+
+## Customer Order History and Order Details
+
+**Status:** FEAT04 — implementation and local verification complete (2 December 2026). Merge and Heroku verification pending.
+
+### Implementation
+
+The existing `accounts` application provides read-only order history and order detail pages using the existing `Order`, `OrderItem` and `CustomerProfile` models. No new models or migrations are required.
+
+- Order history displays the customer's own orders in reverse chronological order, including reference, date, status and final total.
+- Each order links to its detail page using its unique order reference.
+- Order details display stored product names, quantities, historical unit prices, subtotal, delivery cost, final total, contact details and delivery address.
+- Historical information is read from the order records rather than current product prices or saved addresses.
+- Customers access Order History from My Profile and can navigate back from order details.
+- Customers without orders receive an empty-history message and navigation to the catalogue or profile.
+- The templates extend the shared layout and use Bootstrap responsive tables and layouts, semantic headings and accessible link labels.
+
+### Authentication and Ownership
+
+Both pages require authentication. Order queries are restricted to the authenticated customer's profile. Another customer's order and nonexistent orders return HTTP 404. Guest orders are not accessible through customer account pages and are not associated with accounts by matching email addresses. Customers cannot edit or delete orders through these pages.
+
+### Automated Testing — 2 December 2026
+
+The 12 tests in `accounts/test_orders.py` cover authentication, ownership, reverse chronological ordering, empty history, profile navigation, owned order details, cross-account restrictions, guest order privacy, nonexistent orders, historical product information and order detail navigation.
+
+| Check | Result |
+| --- | --- |
+| FEAT04 tests | PASS — 12 tests |
+| Complete Python suite | PASS — 258 tests, 24 subtests |
+| Jest | PASS — 7 tests, 2 suites |
+| Django system checks | PASS — 0 issues |
+| Migration consistency | PASS — no changes detected |
+| Git whitespace validation | PASS |
+
+### Manual Functional Testing
+
+All planned local manual functional checks were reported as passed on 2 December 2026.
+
+| Scenario | Result |
+| --- | --- |
+| Registered Stripe Test Mode purchase appears in order history | PASS |
+| Order reference, date, status and total | PASS |
+| Order details, products, quantities, prices and delivery information | PASS |
+| Multiple orders and empty history | PASS |
+| Anonymous and cross-account access restrictions | PASS |
+| Guest order privacy | PASS |
+| Responsive layouts and navigation | PASS |
+| Heroku verification | PENDING |
+
+### Deployment Status
+
+The feature branch `feature/customer-order-history` has been committed and pushed. Pull request, merge into `main`, deployment and production verification remain pending.
 
 ---
 
