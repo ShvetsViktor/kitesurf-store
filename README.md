@@ -1,6 +1,6 @@
 # KiteSurf Store — Kitesurfing Equipment E-commerce Website
 
-**Project Status:** Feature implementation complete locally — final verification and documentation in progress
+**Project Status:** Feature implementation complete and deployed — final refinement, testing and documentation in progress
 
 **Live Website:** https://kitesurf-store-0b61f643c595.herokuapp.com/
 
@@ -12,7 +12,7 @@ The website provides a straightforward shopping experience, allowing customers t
 
 Payments are simulated using Stripe Test Mode. Stripe Checkout, verified payment webhooks, transactional stock management and order confirmation emails have been implemented, tested locally and verified on Heroku.
 
-Registered customers can view and update their profiles, manage saved delivery addresses, reuse these addresses during checkout and delete their accounts. Customer order history and order details are implemented and verified locally under FEAT04; deployment verification is pending.
+Registered customers can view and update their profiles, manage saved delivery addresses, reuse these addresses during checkout and delete their accounts. Customer order history and order details were implemented and verified locally and on Heroku under FEAT04 on 2 December 2026.
 
 Product catalogue and order administration use Django Admin; a separate staff dashboard is outside the initial project scope.
 
@@ -227,11 +227,11 @@ FEAT03 — Checkout, Stripe Payments and Orders has completed implementation, au
 
 FEAT03 was merged into `main` through PR #50 and verified on Heroku on 1 December 2026.
 
-FEAT04 implements customer order history and order details (US11), including the associated ownership and privacy requirements of US25. Implementation and local verification are complete; merge and Heroku verification remain pending.
+FEAT04 implements customer order history and order details (US11), including the associated ownership and privacy requirements of US25. Implementation, merge into `main` and Heroku verification are complete as of 2 December 2026.
 
 Implementation details, automated tests and deployment verification are documented in the relevant sections of this README.
 
-The agreed feature implementation is complete locally. Final assessment criteria auditing, regression testing and documentation remain.
+The agreed feature implementation is complete and deployed. Final assessment criteria auditing, regression testing and documentation remain.
 
 ---
 
@@ -972,7 +972,7 @@ The tests use Jest and jsdom. Backend validation, session handling and payment p
 | Check | Result |
 | --- | --- |
 | Complete Python suite (`pytest -q`) | PASS — 258 tests, 24 subtests |
-| Python test execution time | 9.89 seconds |
+| Python test execution time | 9.94 seconds |
 | Jest (`npm test`) | PASS — 7 tests, 2 suites |
 | Django system checks | PASS — 0 issues |
 | Git whitespace validation | PASS |
@@ -1156,6 +1156,12 @@ The customer-facing product catalogue, including product search and category fil
 The catalogue was manually verified on Heroku on 12 November 2026. Product listings, images, fallback images, stock availability, search, category filtering and combined filtering work as expected.
 
 Individual product detail pages were implemented and deployed during PLAN08. The session-based shopping bag, Header integration and responsive styling were completed in Issue #44, merged through PR #45 and verified on Heroku on 23 November 2026. Customer accounts were subsequently completed in FEAT02. FEAT03 checkout, Stripe payment processing, transactional stock management and order confirmation emails were implemented, tested and verified on Heroku on 1 December 2026.
+
+#### Customer Order History Deployment — 2 December 2026
+
+- FEAT04 was merged into `main` and verified on Heroku.
+- Order history, order details and access restrictions passed manual verification.
+- Final local regression checks: 258 Python tests, 24 subtests, 7 Jest tests, no Django system check issues and no migration changes.
 
 #### Customer Accounts Deployment — 25 November 2026
 
@@ -1519,7 +1525,7 @@ Email verification and password reset links are generated through `django-allaut
 
 FEAT02 was merged into `main` (merge commit `2360797`) and deployed to Heroku on 25 November 2026. The GitHub issue is closed.
 
-Checkout and order creation were implemented and verified on Heroku under FEAT03. Registered customers can reuse saved delivery addresses during checkout. Customer order history, order details and associated ownership checks are implemented and verified locally under FEAT04.
+Checkout and order creation were implemented and verified on Heroku under FEAT03. Registered customers can reuse saved delivery addresses during checkout. Customer order history, order details and associated ownership checks were implemented and verified locally and on Heroku under FEAT04.
 
 ---
 
@@ -1656,7 +1662,6 @@ The following scenarios were verified during local development.
 - Session reuse reduces repeated order creation but does not provide comprehensive protection against simultaneous checkout submissions.
 - Dedicated checkout rate limiting is outside the current implementation.
 - Asynchronous payment methods are not enabled.
-- Customer order history and order detail pages are implemented under FEAT04; Heroku verification is pending.
 
 ### Deployment Status
 
@@ -1682,7 +1687,7 @@ The reviewed Heroku logs contained four successful Stripe webhook responses (HTT
 
 ## Customer Order History and Order Details
 
-**Status:** FEAT04 — implementation and local verification complete (2 December 2026). Merge and Heroku verification pending.
+**Status:** Completed and deployed — FEAT04 (2 December 2026).
 
 ### Implementation
 
@@ -1726,11 +1731,29 @@ All planned local manual functional checks were reported as passed on 2 December
 | Anonymous and cross-account access restrictions | PASS |
 | Guest order privacy | PASS |
 | Responsive layouts and navigation | PASS |
-| Heroku verification | PENDING |
+| Heroku verification | PASS |
 
 ### Deployment Status
 
-The feature branch `feature/customer-order-history` has been committed and pushed. Pull request, merge into `main`, deployment and production verification remain pending.
+The feature branch `feature/customer-order-history` was merged into `main` and the feature was verified on Heroku on 2 December 2026.
+
+#### Production Verification
+
+| Check | Result |
+| --- | --- |
+| Customer order history and own order details | PASS |
+| Cross-account order access returns HTTP 404 | PASS |
+| Nonexistent order returns HTTP 404 | PASS |
+| Anonymous access redirects to login | PASS |
+| Order information, totals and delivery details | PASS |
+| Empty history, responsive layouts and navigation | PASS |
+| Reviewed Heroku logs — no HTTP 500 responses observed | PASS |
+
+Expected HTTP 404 responses were observed during access-control checks. Custom error page styling remains part of final refinement.
+
+The final local regression run on `main` confirmed 258 Python tests and 24 subtests passed in 9.94 seconds, 7 Jest tests passed across 2 suites in 0.454 seconds, no Django system check issues, no migration changes and no Git whitespace errors. The working tree was clean and `main` was up to date with `origin/main`.
+
+**Result:** FEAT04 is complete. All agreed feature development is complete; final refinement, comprehensive testing, documentation and assessment auditing remain.
 
 ---
 
