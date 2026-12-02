@@ -195,7 +195,9 @@ No features are currently assigned to this priority. The initial development pla
 
 ### Could Have
 
-The following originally optional user stories are excluded from the final development scope by project decision on 1 December 2026. They are retained here for planning traceability.
+The following originally optional user stories were deferred to the product backlog by project decision on 1 December 2026 to prioritise the Must Have requirements.
+
+They are excluded from the current project submission scope but remain open in the GitHub product backlog as potential future enhancements. Their original acceptance criteria are retained for future development and planning traceability.
 
 | ID | User Story |
 |---|---|
