@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+
+    <h1 class="fs-2 mb-4">Order History</h1>
+
+    {% if orders %}
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <caption class="visually-hidden">
+                    Your order history
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Order Number</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td class="text-break">
+                                {{ order.order_number }}
+                            </td>
+
+                            <td>
+                                {{ order.created_at|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                {{ order.get_status_display }}
+                            </td>
+
+                            <td>
+                                £{{ order.grand_total|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{% url 'order_detail' order.order_number %}"
+                                    class="btn btn-outline-primary btn-sm"
+                                    aria-label="View order {{ order.order_number }}"
+                                >
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+
+        <p>You have not placed any orders yet.</p>
+
+    {% endif %}
+
+    <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+        {% if not orders %}
+            <a
+                href="{% url 'product_list' %}"
+                class="btn btn-outline-primary"
+            >
+                Browse Products
+            </a>
+        {% endif %}
+
+        <a
+            href="{% url 'customer_profile' %}"
+            class="btn btn-outline-secondary"
+        >
+            Back to Profile
+        </a>
+    </div>
+
+</div>
+{% endblock %}

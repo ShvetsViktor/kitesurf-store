@@ -35,4 +35,14 @@ urlpatterns = [
         views.account_delete,
         name="account_delete",
     ),
+    path(
+        "orders/",
+        views.order_history,
+        name="order_history",
+    ),
+    path(
+        "orders/<str:order_number>/",
+        views.order_detail,
+        name="order_detail",
+    ),
 ]

@@ -181,3 +181,32 @@ def account_delete(request):
         request,
         "accounts/account_confirm_delete.html",
     )
+
+
+@login_required(login_url="account_login")
+def order_history(request):
+    """Display orders belonging to the authenticated customer."""
+    orders = request.user.customer_profile.orders.order_by(
+        "-created_at"
+    )
+
+    return render(
+        request,
+        "accounts/order_history.html",
+        {"orders": orders},
+    )
+
+
+@login_required(login_url="account_login")
+def order_detail(request, order_number):
+    """Display details of an order belonging to the customer."""
+    order = get_object_or_404(
+        request.user.customer_profile.orders.prefetch_related("items"),
+        order_number=order_number,
+    )
+
+    return render(
+        request,
+        "accounts/order_detail.html",
+        {"order": order},
+    )
