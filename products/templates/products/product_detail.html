@@ -3,7 +3,7 @@
 
 {% block content %}
     <div class="container py-4 py-md-5">
-        <a href="{% url 'product_list' %}" class="btn btn-outline-primary mb-4">
+        <a href="{% url 'product_list' %}" class="btn btn-outline-primary mb-3 mb-md-4">
             ← Back to Products
         </a>
         <div class="row g-4">
@@ -21,7 +21,7 @@
 
                         {% if product.images.all|length > 1 %}
                             <div
-                                class="product-gallery-thumbnails d-flex flex-wrap gap-2 mt-3"
+                                class="product-gallery-thumbnails d-flex flex-wrap gap-2 mt-2 mt-md-3"
                                 role="group"
                                 aria-label="Product images"
                             >
