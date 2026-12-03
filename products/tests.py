@@ -930,7 +930,10 @@ class ProductCatalogueQueryTests(TestCase):
         response = self.client.get(reverse("product_list"))
         url = reverse("product_detail", args=[self.active_product.pk])
 
-        self.assertContains(response, f'<a href="{url}"')
+        self.assertRegex(
+            response.content.decode(),
+            rf'<a\s+href="{url}"',
+        )
 
 
 class ProductDetailViewTests(TestCase):
