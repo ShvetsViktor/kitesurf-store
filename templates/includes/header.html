@@ -1,5 +1,9 @@
 {% load static %}
-<nav class="navbar navbar-expand-sm bg-white border-bottom" aria-label="Main navigation">
+
+<nav
+    class="navbar navbar-expand-sm bg-white border-bottom"
+    aria-label="Main navigation"
+>
     <div class="container">
         <a
             class="navbar-brand"
@@ -33,15 +37,19 @@
         <div class="collapse navbar-collapse" id="mainNavbar">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'home' %}">Home</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="{% url 'product_list' %}">
-                                            Products
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a
+                    <a class="nav-link" href="{% url 'home' %}">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'product_list' %}">
+                        Products
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a
                         class="nav-link d-inline-flex align-items-center gap-2"
                         href="{% url 'bag_detail' %}"
                         aria-label="Shopping bag"
@@ -74,12 +82,14 @@
                         </span>
                     </a>
                 </li>
+
                 {% if user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'customer_profile' %}">
                             My Profile
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'account_logout' %}">
                             Log Out
