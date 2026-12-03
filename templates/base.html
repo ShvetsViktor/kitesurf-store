@@ -64,24 +64,31 @@
 
     <div
         id="site-feedback"
-        class="container mt-3"
-        role="status"
+        class="toast-container position-fixed p-3"
+        data-bag-url="{% url 'bag_detail' %}"
         aria-live="polite"
+        aria-atomic="false"
     >
         {% if messages %}
             {% for message in messages %}
                 <div
-                    class="alert alert-{{ message.tags }} alert-dismissible fade show"
-                    role="alert"
+                    class="toast"
+                    data-message-level="{{ message.level_tag }}"
+                    role="status"
+                    aria-atomic="true"
                 >
-                    {{ message }}
-
-                    <button
-                        type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"
-                        aria-label="Close"
-                    ></button>
+                    <div class="toast-header">
+                        <strong class="me-auto"></strong>
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="toast"
+                            aria-label="Close notification"
+                        ></button>
+                    </div>
+                    <div class="toast-body">
+                        {{ message }}
+                    </div>
                 </div>
             {% endfor %}
         {% endif %}
@@ -97,6 +104,8 @@
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     ></script>
+
+    <script src="{% static 'js/notifications.js' %}" defer></script>
 
     {% block extra_js %}{% endblock %}
 </body>

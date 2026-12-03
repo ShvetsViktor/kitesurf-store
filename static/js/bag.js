@@ -4,10 +4,9 @@
  */
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.querySelector("#add-to-bag-form");
-    const feedback = document.querySelector("#site-feedback");
     const bagCount = document.querySelector("#bag-count");
 
-    if (!form || !feedback) return;
+    if (!form) return;
 
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -39,12 +38,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 button.disabled = false;
             }
 
-            feedback.textContent = "Product added to your bag.";
-            feedback.className = "container alert alert-success mt-3";
+            showNotification(
+                "Product added successfully.",
+                "success",
+                true
+            );
 
         } catch (error) {
-            feedback.textContent = error.message;
-            feedback.className = "container alert alert-danger mt-3";
+            showNotification(error.message, "error");
             button.disabled = false;
         }
     });
@@ -56,7 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
  */
 document.addEventListener("DOMContentLoaded", () => {
     const updateForms = document.querySelectorAll(".bag-update-form");
-    const feedback = document.querySelector("#site-feedback");
     const bagTotal = document.querySelector("#bag-total");
     const bagCount = document.querySelector("#bag-count");
 
@@ -89,12 +89,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     bagCount.textContent = data.bag_count;
                 }
 
-                feedback.textContent = "Shopping bag updated.";
-                feedback.className = "container alert alert-success mt-3";
+                showNotification(
+                    "Shopping bag updated.",
+                    "success"
+                );
 
             } catch (error) {
-                feedback.textContent = error.message;
-                feedback.className = "container alert alert-danger mt-3";
+                showNotification(error.message, "error");
 
             } finally {
                 button.disabled = false;
@@ -109,13 +110,12 @@ document.addEventListener("DOMContentLoaded", () => {
  */
 document.addEventListener("DOMContentLoaded", () => {
     const removeForms = document.querySelectorAll(".bag-remove-form");
-    const feedback = document.querySelector("#site-feedback");
     const bagTotal = document.querySelector("#bag-total");
     const bagContent = document.querySelector("#bag-content");
     const bagCount = document.querySelector("#bag-count");
     const checkoutButton = document.querySelector("#proceed-to-checkout");
 
-    if (!feedback || !bagContent) return;
+    if (!bagContent) return;
 
     removeForms.forEach((form) => {
         form.addEventListener("submit", async (event) => {
@@ -133,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 const data = await response.json();
-                
+
                 if (!response.ok || !data.success) {
                     throw new Error(data.error || "Unable to remove product.");
                 }
@@ -156,25 +156,27 @@ document.addEventListener("DOMContentLoaded", () => {
                             </div>
                         </div>
                     `;
-                
+
                     if (checkoutButton) {
                         checkoutButton.remove();
                     }
+
                 } else if (bagTotal) {
                     if (data.total === null) {
                         window.location.reload();
                         return;
                     }
-                
+
                     bagTotal.textContent = data.total;
                 }
 
-                feedback.textContent = "Product removed from your bag.";
-                feedback.className = "container alert alert-success mt-3";
+                showNotification(
+                    "Product removed from your bag.",
+                    "success"
+                );
 
             } catch (error) {
-                feedback.textContent = error.message;
-                feedback.className = "container alert alert-danger mt-3";
+                showNotification(error.message, "error");
 
             } finally {
                 button.disabled = false;
