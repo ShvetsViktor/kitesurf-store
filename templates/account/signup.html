@@ -41,13 +41,22 @@
                             {% else %}
                                 autocomplete="email"
                             {% endif %}
+                            {% if field.errors %}
+                                aria-invalid="true"
+                                aria-describedby="{{ field.auto_id }}_error"
+                            {% endif %}
                         >
 
-                        {% for error in field.errors %}
-                            <div class="invalid-feedback d-block">
-                                {{ error }}
+                        {% if field.errors %}
+                            <div
+                                class="invalid-feedback"
+                                id="{{ field.auto_id }}_error"
+                            >
+                                {% for error in field.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
                             </div>
-                        {% endfor %}
+                        {% endif %}
                     </div>
                 {% endfor %}
 
