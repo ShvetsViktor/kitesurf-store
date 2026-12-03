@@ -172,22 +172,24 @@
         {% endif %}
     </div>
 
-    <a
-        href="{% url 'product_list' %}"
-        class="btn btn-primary btn-lg mt-4"
-    >
-        Continue Shopping
-    </a>
-
-    {% if items and not bag_error %}
+    <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
         <a
-            href="{% url 'checkout' %}"
-            id="proceed-to-checkout"
-            class="btn btn-primary btn-lg mt-4"
+            href="{% url 'product_list' %}"
+            class="btn btn-outline-primary btn-lg"
         >
-            Proceed to Checkout
+            Continue Shopping
         </a>
-    {% endif %}
+
+        {% if items and not bag_error %}
+            <a
+                href="{% url 'checkout' %}"
+                id="proceed-to-checkout"
+                class="btn btn-primary btn-lg"
+            >
+                Proceed to Checkout
+            </a>
+        {% endif %}
+    </div>
 </section>
 {% endblock %}
 
