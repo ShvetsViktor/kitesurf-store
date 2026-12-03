@@ -180,7 +180,7 @@ p {
 
 .bag-summary {
     position: sticky;
-    top: 1rem;
+    top: 5rem;
 }
 
 .bag-empty-state {
