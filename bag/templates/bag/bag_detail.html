@@ -40,8 +40,8 @@
                                         </button>
                                     </form>
                                 {% else %}
-                                    <div class="row g-3 align-items-center">
-                                        <div class="col-md-3">
+                                    <div class="bag-item-layout">
+                                        <div class="bag-item-image">
                                             {% if item.product.primary_image %}
                                                 <img
                                                     src="{{ item.product.primary_image.image.url }}"
@@ -57,7 +57,7 @@
                                             {% endif %}
                                         </div>
 
-                                        <div class="col-md-9">
+                                        <div class="bag-item-info">
                                             <h2 class="h5 mb-2">
                                                 {{ item.product.name }}
                                             </h2>
@@ -67,11 +67,14 @@
                                             </p>
 
                                             {% if item.available == False %}
-                                                <p class="text-danger fw-semibold">
+                                                <p class="text-danger fw-semibold mb-0">
                                                     Unavailable
                                                 </p>
-                                            {% else %}
+                                            {% endif %}
+                                        </div>
 
+                                        <div class="bag-item-controls">
+                                            {% if item.available != False %}
                                                 <form
                                                     action="{% url 'bag_update' item.product.pk %}"
                                                     method="post"
@@ -105,7 +108,6 @@
                                                         </button>
                                                     </div>
                                                 </form>
-
                                             {% endif %}
 
                                             <p class="fw-semibold mb-3">
@@ -151,8 +153,8 @@
                             <hr>
 
                             <p class="small text-muted mb-0">
-                                Shipping and payment will be calculated
-                                during checkout.
+                                Free UK delivery. No real payments or deliveries
+                                will take place.
                             </p>
                         </div>
                     </div>
@@ -172,22 +174,24 @@
         {% endif %}
     </div>
 
-    <a
-        href="{% url 'product_list' %}"
-        class="btn btn-primary btn-lg mt-4"
-    >
-        Continue Shopping
-    </a>
+    <div class="d-flex flex-column flex-sm-row justify-content-sm-between gap-3 mt-4">
+        {% if items and not bag_error %}
+            <a
+                href="{% url 'checkout' %}"
+                id="proceed-to-checkout"
+                class="btn btn-primary btn-lg order-sm-2"
+            >
+                Proceed to Checkout <span aria-hidden="true">→</span>
+            </a>
+        {% endif %}
 
-    {% if items and not bag_error %}
         <a
-            href="{% url 'checkout' %}"
-            id="proceed-to-checkout"
-            class="btn btn-primary btn-lg mt-4"
+            href="{% url 'product_list' %}"
+            class="btn btn-outline-primary btn-lg order-sm-1"
         >
-            Proceed to Checkout
+            <span aria-hidden="true">←</span> Continue Shopping
         </a>
-    {% endif %}
+    </div>
 </section>
 {% endblock %}
 

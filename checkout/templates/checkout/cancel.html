@@ -1,16 +1,56 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="container py-5 text-center">
-    <h1>Payment Cancelled</h1>
+<section class="container py-4 py-md-5">
+    <div class="checkout-result-card text-center">
 
-    <p>
-        Your checkout was cancelled.
-        No payment has been confirmed.
-    </p>
+        <div
+            class="checkout-result-icon checkout-result-cancelled"
+            aria-hidden="true"
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="40"
+                height="40"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                viewBox="0 0 24 24"
+            >
+                <path d="m6 6 12 12M18 6 6 18"/>
+            </svg>
+        </div>
 
-    <a href="{% url 'checkout' %}" class="btn btn-primary">
-        Return to Checkout
-    </a>
+        <h1 class="mb-3">Payment Cancelled</h1>
+
+        <p class="lead mb-3">
+            Your checkout was cancelled.
+        </p>
+
+        <p class="mb-4">
+            No payment has been confirmed.
+        </p>
+
+        <div class="checkout-result-actions">
+            <a
+                href="{% url 'checkout' %}"
+                class="btn btn-primary btn-lg"
+            >
+                Return to Checkout
+                <span aria-hidden="true">→</span>
+            </a>
+
+            <a
+                href="{% url 'bag_detail' %}"
+                class="btn btn-outline-primary"
+            >
+                <span aria-hidden="true">←</span>
+                Back to Shopping Bag
+            </a>
+        </div>
+
+    </div>
 </section>
 {% endblock %}

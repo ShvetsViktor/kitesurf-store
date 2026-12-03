@@ -263,11 +263,10 @@ def checkout(request):
                 return redirect(stripe_session.url)
     else:
         initial = {}
+        address_id = request.GET.get("address")
 
         if request.user.is_authenticated:
             initial["email"] = request.user.email
-
-            address_id = request.GET.get("address")
 
             if address_id:
                 if (
@@ -299,6 +298,41 @@ def checkout(request):
                     "postcode": selected_address.postcode,
                     "phone_number": selected_address.phone_number,
                 })
+
+        if not address_id:
+            previous_order = Order.objects.filter(
+                pk=request.session.get("checkout_order_id"),
+                customer=profile,
+                status__in=[
+                    Order.Status.PENDING,
+                    Order.Status.CANCELLED,
+                    Order.Status.EXPIRED,
+                ],
+            ).first()
+
+            if previous_order is not None:
+                initial.update({
+                    field: getattr(previous_order, field)
+                    for field in CheckoutForm.Meta.fields
+                })
+
+                selected_address = None
+
+                for address in saved_addresses:
+                    if all(
+                        getattr(address, field) == initial[field]
+                        for field in (
+                            "full_name",
+                            "address_line_1",
+                            "address_line_2",
+                            "city",
+                            "county",
+                            "postcode",
+                            "phone_number",
+                        )
+                    ):
+                        selected_address = address
+                        break
 
         form = CheckoutForm(initial=initial)
 

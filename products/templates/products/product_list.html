@@ -18,7 +18,7 @@
                 <label for="product-search" class="visually-hidden">
                     Search products
                 </label>
-        
+
                 <input
                     type="search"
                     id="product-search"
@@ -29,12 +29,12 @@
                     aria-label="Search products by name"
                 >
             </div>
-        
+
             <div class="col-12 col-md-4">
                 <label for="category-filter" class="visually-hidden">
                     Filter by category
                 </label>
-        
+
                 <select
                     id="category-filter"
                     name="category"
@@ -42,7 +42,7 @@
                     aria-label="Filter by category"
                 >
                     <option value="">All categories</option>
-        
+
                     {% for category in categories %}
                         <option
                             value="{{ category.slug }}"
@@ -53,7 +53,7 @@
                     {% endfor %}
                 </select>
             </div>
-        
+
             <div class="col-12 col-md-2">
                 <button type="submit" class="btn btn-primary w-100">
                     Search
@@ -62,30 +62,36 @@
         </div>
     </form>
 
-    <div class="row g-4">
+    <div class="row g-3 g-md-4">
         {% for product in products %}
-            <div class="col-12 col-sm-6 col-lg-4">
-                <a href="{% url 'product_detail' product.pk %}" class="text-decoration-none text-reset">
-                    <article class="card h-100">
-                        {% if product.primary_image %}
-                            <img
-                                src="{{ product.primary_image.image.url }}"
-                                alt="{{ product.name }}"
-                                class="card-img-top img-fluid"
-                                width="600"
-                                height="600"
-                                loading="lazy"
-                            >
-                        {% else %}
-                            <img
-                                src="{% static 'images/default-image-fallback.webp' %}"
-                                alt="Product image unavailable"
-                                class="card-img-top img-fluid"
-                                width="600"
-                                height="600"
-                                loading="lazy"
-                            >
-                        {% endif %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <a
+                    href="{% url 'product_detail' product.pk %}"
+                    class="product-card-link text-decoration-none text-reset"
+                >
+                    <article class="card product-card h-100">
+                        <div class="product-card-image">
+                            {% if product.primary_image %}
+                                <img
+                                    src="{{ product.primary_image.image.url }}"
+                                    alt="{{ product.name }}"
+                                    class="img-fluid"
+                                    width="600"
+                                    height="600"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <img
+                                    src="{% static 'images/default-image-fallback.webp' %}"
+                                    alt="Product image unavailable"
+                                    class="img-fluid"
+                                    width="600"
+                                    height="600"
+                                    loading="lazy"
+                                >
+                            {% endif %}
+                        </div>
+
                         <div class="card-body">
                             <h2 class="card-title h5">
                                 {{ product.name }}
@@ -108,14 +114,14 @@
                     </article>
                 </a>
             </div>
-            {% empty %}
-                <div class="col-12">
-                    {% if query or selected_category %}
-                        <p>No products match your search or filters.</p>
-                    {% else %}
-                        <p>No products available.</p>
-                    {% endif %}
-                </div>
+        {% empty %}
+            <div class="col-12">
+                {% if query or selected_category %}
+                    <p>No products match your search or filters.</p>
+                {% else %}
+                    <p>No products available.</p>
+                {% endif %}
+            </div>
         {% endfor %}
     </div>
 </section>

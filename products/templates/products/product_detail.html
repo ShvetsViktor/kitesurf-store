@@ -2,8 +2,8 @@
 {% load static %}
 
 {% block content %}
-    <div class="container py-5">
-        <a href="{% url 'product_list' %}" class="btn btn-outline-primary mb-4">
+    <div class="container py-4 py-md-5">
+        <a href="{% url 'product_list' %}" class="btn btn-outline-primary mb-3 mb-md-4">
             ← Back to Products
         </a>
         <div class="row g-4">
@@ -12,22 +12,36 @@
                     {% if product.primary_image %}
                         <div class="product-gallery-main">
                             <img
+                                id="product-main-image"
                                 src="{{ product.primary_image.image.url }}"
                                 class="img-fluid rounded"
                                 alt="{{ product.name }}"
                             >
                         </div>
-                        <div class="product-gallery-thumbnails d-flex flex-wrap gap-2 mt-3">
-                            {% for image in product.images.all %}
-                                {% if image.pk != product.primary_image.pk %}
-                                    <img
-                                        src="{{ image.image.url }}"
-                                        class="img-fluid rounded"
-                                        alt="{{ product.name }}"
+
+                        {% if product.images.all|length > 1 %}
+                            <div
+                                class="product-gallery-thumbnails d-flex flex-wrap gap-2 mt-2 mt-md-3"
+                                role="group"
+                                aria-label="Product images"
+                            >
+                                {% for image in product.images.all %}
+                                    <button
+                                        type="button"
+                                        class="product-gallery-thumbnail rounded"
+                                        data-image-url="{{ image.image.url }}"
+                                        aria-label="View image {{ forloop.counter }} of {{ product.name }}"
+                                        aria-pressed="{% if image.pk == product.primary_image.pk %}true{% else %}false{% endif %}"
                                     >
-                                {% endif %}
-                            {% endfor %}
-                        </div>
+                                        <img
+                                            src="{{ image.image.url }}"
+                                            alt=""
+                                            class="img-fluid rounded"
+                                        >
+                                    </button>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     {% else %}
                         <div class="product-gallery-main">
                             <img
@@ -76,7 +90,9 @@
         </div>
     </div>
 {% endblock %}
+
 {% block extra_js %}
     {{ block.super }}
     <script src="{% static 'js/bag.js' %}" defer></script>
+    <script src="{% static 'js/product-gallery.js' %}" defer></script>
 {% endblock %}

@@ -15,6 +15,12 @@
             <form method="post">
                 {% csrf_token %}
 
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
                 {% for field in form %}
                     <div class="mb-3">
                         <label
@@ -29,15 +35,24 @@
                             name="{{ field.html_name }}"
                             id="{{ field.id_for_label }}"
                             value="{{ field.value|default_if_none:'' }}"
-                            class="form-control"
+                            class="form-control{% if field.errors %} is-invalid{% endif %}"
                             maxlength="150"
+                            {% if field.errors %}
+                                aria-invalid="true"
+                                aria-describedby="{{ field.auto_id }}_error"
+                            {% endif %}
                         >
 
-                        {% for error in field.errors %}
-                            <div class="text-danger small mt-1">
-                                {{ error }}
+                        {% if field.errors %}
+                            <div
+                                class="invalid-feedback"
+                                id="{{ field.auto_id }}_error"
+                            >
+                                {% for error in field.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
                             </div>
-                        {% endfor %}
+                        {% endif %}
                     </div>
                 {% endfor %}
 

@@ -30,6 +30,7 @@ describe("Shopping Bag", () => {
         `;
 
         global.fetch = jest.fn();
+        global.showNotification = jest.fn();
     });
 
     test("Add updates header bag count", async () => {
@@ -141,4 +142,4 @@ describe("Shopping Bag", () => {
         expect(document.querySelector("#bag-content").textContent)
             .toContain("Your shopping bag is empty.");
     });
-}); 
+});

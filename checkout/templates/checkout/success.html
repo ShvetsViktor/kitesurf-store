@@ -1,58 +1,147 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="container py-5 text-center">
+<section class="container py-4 py-md-5">
+    <div class="checkout-result-card text-center">
 
-    {% if payment_confirmed %}
-        <h1>Thank you for your order!</h1>
+        {% if payment_confirmed %}
+            <div
+                class="checkout-result-icon checkout-result-success"
+                aria-hidden="true"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="40"
+                    height="40"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    viewBox="0 0 24 24"
+                >
+                    <path d="m5 12 4 4L19 6"/>
+                </svg>
+            </div>
 
-        <p class="lead mt-4">
-            Your payment has been confirmed.
-        </p>
+            <h1 class="mb-3">Thank you for your order!</h1>
 
-        <p>
-            <strong>Order Number:</strong> {{ order_number }}
-        </p>
+            <p class="lead mb-4">
+                Your payment has been confirmed.
+            </p>
 
-        <p>
-            An order confirmation email has been sent to your email address.
-        </p>
+            <div class="checkout-order-reference mb-4">
+                <p class="fw-semibold mb-2">
+                    Order Number
+                </p>
 
-    {% else %}
-        <h1>Payment Confirmation Pending</h1>
+                <p class="checkout-order-number mb-0">
+                    {{ order_number }}
+                </p>
+            </div>
 
-        <p class="lead mt-4">
-            Your payment confirmation is being processed.
-            Please wait.
-        </p>
+            <p class="mb-4">
+                An order confirmation email has been sent
+                to your email address.
+            </p>
 
-        <script>
-            const checkoutSessionId = new URLSearchParams(
-                window.location.search
-            ).get("session_id");
-        
-            const refreshKey = `checkoutRefreshCount_${checkoutSessionId}`;
-        
-            const refreshCount = Number(
-                sessionStorage.getItem(refreshKey) || 0
-            );
-        
-            if (refreshCount < 5) {
-                sessionStorage.setItem(
-                    refreshKey,
-                    refreshCount + 1
+            <p class="small text-body-secondary mb-4">
+                This is a test order. No payment has been collected
+                and no goods will be dispatched.
+            </p>
+
+            <div class="checkout-result-actions">
+                {% if user.is_authenticated %}
+                    <a
+                        href="{% url 'order_history' %}"
+                        class="btn btn-primary btn-lg"
+                    >
+                        View Order History
+                        <span aria-hidden="true">→</span>
+                    </a>
+
+                    <a
+                        href="{% url 'product_list' %}"
+                        class="btn btn-outline-primary"
+                    >
+                        <span aria-hidden="true">←</span>
+                        Continue Shopping
+                    </a>
+                {% else %}
+                    <a
+                        href="{% url 'product_list' %}"
+                        class="btn btn-primary btn-lg"
+                    >
+                        <span aria-hidden="true">←</span>
+                        Continue Shopping
+                    </a>
+                {% endif %}
+            </div>
+
+        {% else %}
+            <div
+                class="checkout-result-icon checkout-result-pending"
+                aria-hidden="true"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="40"
+                    height="40"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    viewBox="0 0 24 24"
+                >
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </div>
+
+            <h1 class="mb-3">
+                Payment Confirmation Pending
+            </h1>
+
+            <p class="lead mb-4">
+                Your payment confirmation is being processed.
+                Please wait.
+            </p>
+
+            <div class="checkout-result-actions">
+                <a
+                    href="{% url 'product_list' %}"
+                    class="btn btn-outline-primary"
+                >
+                    <span aria-hidden="true">←</span>
+                    Continue Shopping
+                </a>
+            </div>
+
+            <script>
+                const checkoutSessionId = new URLSearchParams(
+                    window.location.search
+                ).get("session_id");
+
+                const refreshKey = `checkoutRefreshCount_${checkoutSessionId}`;
+
+                const refreshCount = Number(
+                    sessionStorage.getItem(refreshKey) || 0
                 );
-        
-                setTimeout(() => {
-                    window.location.reload();
-                }, 3000);
-            }
-        </script>
-    {% endif %}
 
-    <a href="{% url 'product_list' %}" class="btn btn-primary mt-3">
-        Continue Shopping
-    </a>
+                if (refreshCount < 5) {
+                    sessionStorage.setItem(
+                        refreshKey,
+                        refreshCount + 1
+                    );
 
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 3000);
+                }
+            </script>
+        {% endif %}
+
+    </div>
 </section>
 {% endblock %}

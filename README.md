@@ -36,7 +36,8 @@ KiteSurf Store is being developed as an original Django application for the **Ga
 10. [Customer Accounts](#customer-accounts)
 11. [Checkout, Stripe Payments and Orders](#checkout-stripe-payments-and-orders)
 12. [Customer Order History and Order Details](#customer-order-history-and-order-details)
-13. [AI Tools Usage](#ai-tools-usage)
+13. [Final Project Refinement](#final-project-refinement)
+14. [AI Tools Usage](#ai-tools-usage)
 
 Additional sections will be added as development progresses.
 
@@ -191,7 +192,15 @@ The requirements are prioritised using the MoSCoW method:
 
 ### Should Have
 
-No features are currently assigned to this priority. The initial development plan focuses on essential requirements before optional improvements.
+The initial development plan focused on essential requirements. The following enhancements were completed during final refinement.
+
+| ID | User Story | Status |
+| --- | --- | --- |
+| [ENH01 (#53)](https://github.com/ShvetsViktor/kitesurf-store/issues/53) | As a customer, I want to select and enlarge different product images so that I can examine the product from multiple perspectives before making a purchase decision. | Completed — 3 December 2026 |
+| [ENH02 (#54)](https://github.com/ShvetsViktor/kitesurf-store/issues/54) | As a visitor, I want to browse equipment categories directly from the homepage so that I can quickly find relevant products. | Completed — 3 December 2026 |
+| [ENH03 (#55)](https://github.com/ShvetsViktor/kitesurf-store/issues/55) | As a customer, I want to browse consistently presented and responsive product cards so that I can easily compare products across different devices. | Completed — 3 December 2026 |
+
+ENH01 extends US02, while ENH02 enhances US01 and US19. ENH03 refines US01, US02 and US17 without changing the original Must Have requirements.
 
 ### Could Have
 
@@ -230,6 +239,12 @@ FEAT03 — Checkout, Stripe Payments and Orders has completed implementation, au
 FEAT03 was merged into `main` through PR #50 and verified on Heroku on 1 December 2026.
 
 FEAT04 implements customer order history and order details (US11), including the associated ownership and privacy requirements of US25. Implementation, merge into `main` and Heroku verification are complete as of 2 December 2026.
+
+ENH01 — Interactive Product Image Gallery (#53) was implemented, manually tested and committed to `feature/final-refinement` on 3 December 2026 as part of M5. Final regression and deployment verification are tracked under FINAL01 #52.
+
+ENH02 — Homepage Category Navigation (#54) was implemented, manually tested and committed to `feature/final-refinement` on 3 December 2026 as part of M5. The enhancement provides responsive visual category navigation directly from the homepage and improves alignment with the original homepage wireframe. Final regression and deployment verification are tracked under FINAL01 #52.
+
+ENH03 — Responsive Product Catalogue Card Refinement (#55) was completed and closed on 3 December 2026 as part of FINAL01 and M5. Final regression and deployment verification are tracked under FINAL01 #52.
 
 Implementation details, automated tests and deployment verification are documented in the relevant sections of this README.
 
@@ -675,16 +690,71 @@ The application uses reusable Django templates to provide consistent navigation 
 
 The homepage is available at `/`.
 
+#### Homepage Category Navigation — ENH02 (#54)
+
+**Status:** Implemented and manually verified locally — 3 December 2026.
+
+The homepage was enhanced during FINAL01 to provide direct visual navigation to equipment categories and improve alignment with the original homepage wireframe.
+
+The implementation includes:
+
+- Category information retrieved from the existing Django catalogue models.
+- Responsive category cards displaying category names and representative images.
+- Direct navigation to the product catalogue filtered by the selected category.
+- Optimised WebP category images stored in `static/images/categories/`.
+- Semantic links with visible keyboard focus indicators.
+- Graceful handling of category image loading failures.
+- Consistent use of the existing Coastal Minimal design system and Inter typography.
+
+| Device | Layout |
+| --- | --- |
+| Mobile | Stacked horizontal category cards |
+| Tablet | Two-column category grid with the remaining card centred |
+| Desktop | Three-column category grid |
+
+##### Implementation Files
+
+| File | Purpose |
+| --- | --- |
+| `config/views.py` | Provides category data to the homepage |
+| `templates/home.html` | Renders the responsive category navigation |
+| `static/css/styles.css` | Provides responsive card styling and interaction states |
+| `static/js/home.js` | Handles category image loading failures |
+| `static/images/categories/` | Stores optimised category imagery |
+
+The enhancement reuses the existing catalogue filtering functionality without introducing new database models or additional third-party dependencies.
+
+##### Manual Verification — 3 December 2026
+
+| Check | Result |
+| --- | --- |
+| Category card rendering | PASS |
+| Navigation to the filtered product catalogue | PASS |
+| Desktop layout | PASS |
+| Tablet layout — iPad Mini, 768 × 1024 | PASS |
+| Mobile layout — iPhone 16 Pro Max, 440 × 956 | PASS |
+| Keyboard navigation and visible focus indicators | PASS |
+| Category image delivery from Amazon S3 | PASS |
+| Graceful handling of blocked category image requests | PASS |
+
+Image loading failure was simulated using Chrome DevTools request blocking. The affected category retained its visible text label and navigation control without displaying a broken image.
+
+The final implementation follows the original homepage wireframe while adapting category presentation to different screen sizes.
+
+Final automated regression testing and Heroku deployment verification are tracked under FINAL01 #52.
+
 #### Responsive Navigation
 
 The header uses Bootstrap's responsive navbar component.
 
-- Below 576px: compact logo and collapsible navigation menu.
-- From 576px: full logo and horizontal navigation.
+- Below 768px: full brand logo and collapsible navigation menu.
+- From 768px: full brand logo and horizontal navigation.
+- Navigation remains sticky while scrolling (`sticky-top`).
 - The navigation toggle opens and closes the mobile menu.
 - The brand logo links to the homepage.
+- The shopping bag remains accessible when the mobile navigation is collapsed. Its item count is positioned as a badge over the shopping bag icon rather than as a separate adjacent element (FINAL01, commit `1cf47fe`).
 
-Both logo variants use optimised WebP images stored in `static/images/`.
+The refinement branch uses the full logo at all viewport sizes (commit `6131f11`). During performance optimisation, the primary logo was resized and the unused compact logo was moved to the ignored `local_assets/` directory. The original branding references remain in `assets/readme/images/`. Final production verification is pending.
 
 #### Design System
 
@@ -697,7 +767,7 @@ Implemented styling includes:
 - Responsive heading typography.
 - Customised Bootstrap primary and outline-primary buttons.
 - Consistent navigation and footer styling.
-- Visible keyboard focus indicators.
+- Consistent keyboard focus indicators using a 3px contrasting burnt-orange outline (`#c2410c`) with a 3px offset, replacing inconsistent component-specific focus shadows.
 
 The Inter font is stored in `static/fonts/InterVariable.woff2`.
 
@@ -712,9 +782,68 @@ The following assets have been verified:
 - Custom CSS stylesheet.
 - Inter variable font.
 - Primary WebP logo.
-- Compact WebP logo.
+- Compact WebP logo (historical verification; no longer used by the application).
 
 The Inter font was confirmed to load successfully from Amazon S3 in the browser.
+
+#### Favicon and Browser Branding
+
+**Status:** Implemented and verified locally — 3 December 2026 (FINAL01).
+
+Cross-platform favicons were generated using RealFaviconGenerator and integrated into the shared Django base template.
+
+The favicon package is stored in `static/images/favicons/` and includes:
+
+- `favicon.ico` — classic browser favicon.
+- `favicon.svg` — scalable vector favicon.
+- `favicon-96x96.png` — PNG browser favicon.
+- `apple-touch-icon.png` — Apple device home screen icon.
+- `site.webmanifest` — application branding metadata.
+- `web-app-manifest-192x192.png` — manifest icon.
+- `web-app-manifest-512x512.png` — manifest icon.
+
+The Web App Manifest uses the KiteSurf Store name, brand theme colour (`#007f86`) and relative icon paths compatible with Amazon S3 asset delivery.
+
+All seven files were uploaded to Amazon S3 using Django's `collectstatic` command.
+
+| Verification | Result |
+| --- | --- |
+| Static file collection | PASS — 7 new files uploaded |
+| ICO, SVG and manifest HTTP availability | PASS — HTTP 200 |
+| Favicon formats and dimensions | PASS |
+| Apple Touch icon and application title | PASS |
+| Web App Manifest configuration | PASS |
+| RealFaviconGenerator validation | PASS — no errors or warnings |
+
+The favicon package provides browser and device branding without introducing Progressive Web Application (PWA) functionality.
+
+#### Custom Error Pages
+
+**Status:** Implemented and verified locally — 3 December 2026 (FINAL01).
+
+Custom error templates provide consistent branding and clear customer-facing feedback when an error occurs.
+
+- `templates/404.html` — Page Not Found.
+- `templates/500.html` — Internal Server Error.
+
+The 404 page extends the shared base template and provides navigation to the homepage and product catalogue.
+
+The 500 page uses a standalone template to minimise dependencies on application context and database-backed navigation during server errors.
+
+Both pages display the KiteSurf Store branding, clear error messages and navigation back to the homepage without exposing technical exception details.
+
+| Verification | Result |
+| --- | --- |
+| Custom 404 page rendering with DEBUG disabled | PASS |
+| Custom 500 template rendering | PASS |
+| Django standard server error handler | PASS — HTTP 500 |
+| Brand logo and stylesheet rendering | PASS |
+| Customer-facing error messages | PASS |
+| Technical exception details not displayed | PASS |
+
+The 500 template was verified using Django's standard error handler and a locally generated HTML preview without deliberately triggering a production server failure.
+
+Final Heroku verification will be completed following deployment of FINAL01.
 
 #### Testing and Verification
 
@@ -759,6 +888,10 @@ Primary and outline-primary button styles have been implemented but have not yet
 | Gmail SMTP | Account verification, password reset and order confirmation email delivery |
 | django-storages and boto3 | Django integration with Amazon S3 |
 | Gunicorn | Production application server |
+| [RealFaviconGenerator](https://realfavicongenerator.net/) | Cross-platform favicon generation and validation, Apple Touch icons and Web App Manifest |
+| Pillow | Offline image resizing and WebP optimisation |
+| FontTools 4.69.1 and Brotli 1.2.1 | Offline WOFF2 font subsetting in a separate local virtual environment |
+| Chrome DevTools and Lighthouse | Browser network inspection, performance and accessibility auditing |
 
 ### Local Setup
 
@@ -967,7 +1100,7 @@ The JavaScript tests are located in:
 
 The tests use Jest and jsdom. Backend validation, session handling and payment processing are tested separately in Python.
 
-**Latest confirmed JavaScript test run (2 December 2026):** 7 tests passed across 2 suites.
+**Latest recorded JavaScript test run (3 December 2026, following toast integration):** 7 tests passed across 2 suites in 0.403 seconds. This does not verify subsequent refinement commits.
 
 #### Latest Full Test Results — 2 December 2026
 
@@ -1069,6 +1202,7 @@ The following files and directories are excluded from version control:
 - `__pycache__/`
 - Local SQLite database files
 - Generated static and media files
+- `local_assets/` — original asset backups and local font optimisation tools
 
 Django's development mode is controlled by the `DEVELOPMENT` environment variable.
 
@@ -1095,6 +1229,14 @@ The project uses `boto3`, `django-storages` and custom `StaticStorage` and `Medi
 When `USE_AWS` is enabled, Django's `STORAGES` setting routes collected static files to the S3 `static/` prefix and uploaded product images to the `media/products/` prefix.
 
 Product image uploads and retrieval have been manually verified through Django Admin.
+
+#### Static Asset Browser Caching — 3 December 2026
+
+The `staticfiles` backend in `config/settings.py` now sets `object_parameters` to `{'CacheControl': 'public, max-age=86400'}`. This enables browser caching of static assets for 24 hours without applying the setting to the media backend.
+
+An ordinary `collectstatic --noinput` run skipped 156 unchanged files. Existing objects under the S3 `static/` prefix were therefore updated using boto3 self-copy operations with `MetadataDirective="REPLACE"`, retaining existing custom metadata and common content headers. No explicit deletion was performed and the `media/` prefix was not targeted.
+
+The logo URL subsequently returned HTTP 200 with `Cache-Control: public, max-age=86400`, unchanged ETag, content type and content length. Future static uploads use the configured cache policy. Existing filenames are not content-versioned, so returning visitors may retain older assets for up to 24 hours. Final production verification remains pending.
 
 #### Verified Static File Delivery — 9 November 2026
 
@@ -1257,6 +1399,24 @@ Product images are retrieved through the configured Django storage backend, usin
 
 The interface uses Bootstrap's responsive grid and card components.
 
+### Responsive Product Catalogue Card Refinement — ENH03 (#55)
+
+**Status:** Completed — 3 December 2026 (FINAL01).
+
+The catalogue was refined following comparison with the original wireframes. The implementation uses consistent square image containers and `object-fit: contain` to preserve image proportions without cropping or distortion. Product information is arranged consistently within each grid row, and the entire product card is a semantic navigation link to its detail page.
+
+| Device | Layout |
+| --- | --- |
+| Mobile | Single-column vertical product cards |
+| Tablet | Two-column product grid |
+| Desktop | Three-column product grid |
+
+Horizontal mobile cards were initially considered, but vertical cards were retained following visual review of the implemented mobile interface. This is an intentional refinement of the original wireframe rather than a change to catalogue functionality.
+
+The changes are implemented in `products/templates/products/product_list.html` and `static/css/styles.css`. Existing fallback images, availability badges, search and category filtering are retained. The cards use the shared contrasting keyboard focus indicator. No new models, migrations or dependencies are required.
+
+The existing product-card navigation test required adjustment because its literal HTML assertion depended on the opening anchor tag being written on one line. The rendered link still pointed to the correct product detail page. Final automated regression testing and Heroku verification are consolidated under FINAL01 #52.
+
 ### Empty States
 
 The catalogue displays appropriate feedback when no products are available.
@@ -1370,7 +1530,7 @@ PLAN07 is complete.
 
 ## Product Detail Page
 
-**Status:** Completed and deployed — PLAN08 / GitHub Issue #41 (17 November 2026).
+**Status:** Original implementation completed and deployed — PLAN08 / GitHub Issue #41 (17 November 2026). Interactive gallery enhancement ENH01 (#53) completed and manually verified locally on 3 December 2026; final deployment verification is pending.
 
 Individual product pages are available at `/products/<int:pk>/`. Visitors can open a product detail page from the catalogue and return using the **Back to Products** link.
 
@@ -1388,16 +1548,59 @@ The page displays the product's category, name, description, price in GBP and st
 ### Product Image Gallery and Fallback
 
 - A designated primary image is displayed as the main product image.
-- Additional images are displayed as thumbnails without duplicating the main image.
+- When multiple images exist, all images, including the primary image, are displayed as selectable thumbnails. Single-image products do not display thumbnails.
 - If images exist but none is designated primary, the first available image is used as the main image.
 - If the product has no images, the default placeholder image is displayed.
 - Product media URLs use the configured storage backend; AWS S3 image delivery was manually verified in production.
 
-The `Product.primary_image` property implements the image selection fallback. The image gallery excludes the selected main image from the thumbnail list by comparing image IDs rather than relying only on `is_primary`.
+The `Product.primary_image` property implements the image selection fallback.
+
+#### Product Image Fallback Bug (#42)
+
+**Status:** Fixed and closed.
+
+[GitHub Issue #42 — PDP displays placeholder when product images have no primary image](https://github.com/ShvetsViktor/kitesurf-store/issues/42)
+
+During PLAN08, a defect was identified where the Product Detail Page displayed the fallback placeholder even when product images were available but none was designated as the primary image.
+
+The defect was resolved using TDD by updating the `Product.primary_image` property and the PDP gallery rendering logic.
+
+The fix ensured that:
+
+- An explicitly designated primary image takes priority.
+- The first available product image is displayed when no primary image is designated.
+- The fallback placeholder is displayed only when no product images exist.
+
+Automated regression tests were added, and the existing Django Admin test was updated to reflect the corrected fallback behaviour.
+
+Manual verification covered:
+
+- A single image without a primary flag.
+- Multiple images without a primary flag.
+- Multiple images with an explicitly designated primary image.
+- A product without images.
+
+**Verification:** PASS — 81 automated tests and 2 subtests passed.
+
+#### Interactive Product Image Gallery — ENH01 (#53)
+
+Implemented during FINAL01 on 3 December 2026. Semantic thumbnail buttons in `products/templates/products/product_detail.html` use accessible labels and `aria-pressed`. Vanilla JavaScript in `static/js/product-gallery.js` updates the main image from `data-image-url` without reloading the page and synchronises the selected thumbnail state.
+
+Gallery styles in `static/css/styles.css` provide a teal selected border, responsive thumbnail wrapping and a square main image area capped at 450px. `object-fit: contain` preserves image proportions and prevents layout shifts when switching between images of different aspect ratios. Existing keyboard focus indicators are retained. No backend changes, migrations or additional dependencies were required.
+
+| Manual verification — 3 December 2026 | Result |
+| --- | --- |
+| Primary image, thumbnail switching and return to primary image | PASS |
+| Selected thumbnail feedback and keyboard interaction | PASS |
+| Single-image and missing-image fallback behaviour | PASS |
+| Mobile and desktop gallery interaction | PASS |
+| Layout stability and image proportions | PASS |
+
+Full-screen viewing, magnification, carousels and swipe gestures are outside scope. Final automated regression and Heroku verification are tracked under FINAL01 #52.
 
 ### Automated Testing
 
-The PDP and image fallback behaviour were developed and verified using TDD and regression tests. Coverage includes:
+The original PDP and image fallback behaviour were developed and verified using TDD and regression tests during PLAN08. Original coverage includes:
 
 - Successful rendering of active products.
 - HTTP 404 responses for nonexistent and inactive products.
@@ -1405,7 +1608,7 @@ The PDP and image fallback behaviour were developed and verified using TDD and r
 - Main image and additional image rendering.
 - Fallback to the first image when no primary is designated.
 - Placeholder rendering when no images exist.
-- Prevention of duplicated main images in the thumbnail gallery.
+- Prevention of duplicated main images in the original static thumbnail gallery (superseded by ENH01, which intentionally includes the primary image among selectable thumbnails).
 
 **Final local verification (17 November 2026):** `pytest -q` — **81 passed, 2 subtests passed**; `python manage.py check` — **0 issues**.
 
@@ -1461,6 +1664,8 @@ Add, update and remove operations accept POST requests and return JSON responses
 
 ### Customer Interface and JavaScript
 
+The final refinement branch includes a compact responsive item grid, directional navigation actions and explicit free UK delivery messaging. See [Final Project Refinement](#final-project-refinement) for the latest implementation status.
+
 - Product Detail Pages provide an Add to Bag form for available products.
 - The Shopping Bag page displays selected product images, names, prices, quantities, item subtotals and the overall total.
 - Customers can update quantities or remove products.
@@ -1468,7 +1673,7 @@ Add, update and remove operations accept POST requests and return JSON responses
 - A Continue Shopping link returns customers to the catalogue.
 - `static/js/bag.js` uses the Fetch API to submit Add, Update and Remove requests without reloading the page.
 - The script updates item subtotals and totals, removes deleted items from the DOM and displays success or error feedback.
-- The responsive Header displays a shopping bag icon and item-count badge, updated asynchronously after bag operations.
+- The responsive Header displays a shopping bag icon with an overlaid item-count badge, updated asynchronously after bag operations. The badge positioning was refined during FINAL01.
 - The bag page uses responsive product cards, an order summary and a styled empty-bag state.
 
 ### Automated Testing
@@ -1638,6 +1843,8 @@ The shopping bag is cleared after verified successful payment when its contents 
 
 ### Cancellation and Expiration Scope
 
+BUG03 (#58) was resolved on 3 December 2026: returning to checkout restores previously submitted contact and delivery details from the session-associated order, while preserving explicit saved-address selection and allowing edits. Guest and registered recovery were manually verified according to the closed issue. Final regression and deployment verification remain pending.
+
 Customers returning without completing payment receive cancellation feedback and retain their shopping bag. The browser return does not independently change the local order status.
 
 Matching open sessions can be reused. Outdated or expired sessions are handled during subsequent checkout attempts. Automatic processing of `checkout.session.expired` webhook events is outside scope, so abandoned unpaid orders may remain `PENDING` until a subsequent attempt or administrative review. Pending orders do not reserve stock, so no stock release is required.
@@ -1801,6 +2008,152 @@ The final local regression run on `main` confirmed 258 Python tests and 24 subte
 
 ---
 
+## Final Project Refinement
+
+**Status:** In progress — FINAL01 #52, M5 (3 December 2026).
+
+| Metric | Status |
+| --- | ---: |
+| Total GitHub Issues | 52 |
+| Closed Issues | 46 |
+| Open Issues | 6 |
+| Completed Must Have User Stories | 26/27 (96.3%) |
+| Deferred Could Have User Stories | 3 |
+| Completed enhancement Issues | 3 |
+| Closed milestones | 4/5 |
+
+US17 (#17), QA01 (#29) and FINAL01 (#52) remain in scope. US22, US23 and US29 remain open in the deferred backlog. The original wireframes and acceptance criteria are preserved.
+
+### Shared Interface and Customer Journey
+
+- Sticky navigation keeps the Shopping Bag accessible outside the collapsed mobile menu. The item counter is an overlapping badge.
+- Bootstrap Toast notifications integrate Django Messages and asynchronous Shopping Bag feedback, with dismissal controls and a direct Shopping Bag link after successful additions. Inline validation feedback is retained.
+- Authentication forms and profile/address navigation use consistent styling and clearer validation feedback.
+- Mobile product gallery spacing was reduced after ENH01.
+- Shopping Bag items use a compact responsive grid with separate image, information and controls. The summary is sticky on large screens and static below 992px. Checkout is the primary action; Continue Shopping is secondary. Free UK delivery and demonstration notices are explicit.
+- Checkout separates contact details and delivery address into numbered sections, with responsive fields, inline errors and an order summary displaying subtotal, free UK delivery and total. The payment button submits the existing checkout form from the summary, with a return link to the Shopping Bag. The summary is sticky on large screens.
+- Confirmed, pending and cancelled payment pages use consistent responsive cards and status indicators. Confirmed payments show the order reference and appropriate navigation, including Order History for authenticated customers. Existing bounded pending-payment refresh behaviour is retained.
+
+These changes refine the original wireframe intentions without expanding the mandatory feature scope. Final comparison of the remaining wireframes and production quality assurance are still tracked under FINAL01.
+
+### Latest Refinement Changes — 3 December 2026
+
+| Commit | Change |
+| --- | --- |
+| `d766db6` | Reduce excessive mobile product gallery spacing |
+| `90c8b2a` | Refine responsive Shopping Bag layout and navigation |
+| `6131f11` | Unify header logo and improve responsive navigation |
+| `20f4488` | Add directional arrows to Shopping Bag actions |
+| `4b0340e` | Refine responsive checkout layout and payment controls |
+| `1f9df29` | Restore checkout details after payment cancellation (BUG03 #58) |
+| `b725dfb` | Refine responsive payment status pages |
+
+The exported local branch `feature/final-refinement` was clean at `b725dfb`; `main` and `origin/main` remained at `d5a488a`. These changes are committed locally, not confirmed merged or deployed. The export does not contain a new consolidated regression result.
+
+### Resolved Defects Recorded for Traceability
+
+| Issue | Defect | Status |
+| --- | --- | --- |
+| #56 | BUG01 — Prevent Duplicate Checkout Submissions | Closed — historical FEAT03 fix |
+| #57 | BUG02 — Prevent Product Gallery Layout Shift | Closed — ENH01 fix |
+| #58 | BUG03 — Restore Checkout Details After Payment Cancellation | Closed — final refinement fix |
+
+BUG01 and BUG02 document previously resolved defects rather than new functionality. BUG03 restores contact and delivery information from the session-associated order for guest and registered customers. The lookup is restricted to the current customer profile and pending, cancelled or expired orders; explicit saved-address selection takes precedence. Customers can edit the restored details. Issue #58 records successful manual verification for both checkout types. No new database model is required. Final regression and production verification remain pending.
+
+### Verification Status
+
+The latest Python regression run on 3 December 2026, following image, font and S3 caching changes, passed 258 tests and 24 subtests in 9.61 seconds. Django system checks reported no issues. The latest recorded Jest run remains the toast-related run of 3 December 2026 (7 tests across 2 suites). A final consolidated regression run, merge, Heroku deployment and remaining responsive, accessibility, browser and markup verification are still required.
+
+### Static Asset and Performance Optimisation — 3 December 2026
+
+The homepage and shared static assets were refined following a local mobile Lighthouse performance score of 80. The changes preserve the existing design and functionality while reducing unnecessary downloads.
+
+- Replaced the homepage placeholder with an AI-generated kitesurfing lifestyle hero image, with descriptive alternative text, explicit dimensions and high fetch priority.
+- Added responsive WebP hero variants (400 × 225, 800 × 450 and 1200 × 675 pixels) using `srcset` and `sizes`; the original 1672 × 941 image is retained.
+- Resized the primary logo to 432 × 144 pixels and removed the unused compact logo from the application static directory and its unused CSS rule.
+- Added 360 × 240 WebP category variants alongside the existing 600 × 400 images, with responsive source selection and fallback handling.
+- Subset the self-hosted Inter variable WOFF2 font to Latin characters and selected combining marks, punctuation, currency and other symbols, retaining the existing CSS font configuration and licence file.
+- Enabled 24-hour browser caching for S3 static assets (see [AWS S3 Configuration](#aws-s3-configuration)).
+
+Pillow was used for offline image optimisation. FontTools 4.69.1 and Brotli 1.2.1 were installed in a separate virtual environment under `local_assets/`, which also contains original asset backups and is excluded from Git. No new application runtime dependencies were introduced.
+
+| Asset | Before | After |
+| --- | ---: | ---: |
+| Primary logo | 226.1 KiB | 15.2 KiB |
+| Inter variable font | 344 KiB | 187 KiB |
+| Hero image | 213.7 KiB | 27 / 75.9 / 131.4 KiB (responsive variants) |
+| Accessories category | 41.4 KiB | 13.6 KiB (small variant) |
+| Boards category | 34.5 KiB | 11.9 KiB (small variant) |
+| Kites category | 25.6 KiB | 8.7 KiB (small variant) |
+
+Chrome DevTools Network inspection confirmed successful delivery of the optimised assets from S3. The observed desktop network run recorded 15 requests and approximately 429 kB transferred.
+
+#### Lighthouse Results — 3 December 2026
+
+| Page | Lighthouse device | Performance | Accessibility | Best Practices |
+| --- | --- | ---: | ---: | ---: |
+| Home — before optimisation | Mobile | 80 | 100 | 100 |
+| Home — after optimisation | Mobile | 96 | 100 | 100 |
+| Home — after optimisation | Desktop | 99 | 100 | 100 |
+| Products — after optimisation | Mobile | 93 | 100 | 100 |
+
+The observed mobile homepage performance score improved by 16 points. All three audited categories scored at least 90 in the recorded post-optimisation runs. These are individual Lighthouse measurements from localhost (`127.0.0.1:8000`) with S3 asset delivery, not production measurements or comprehensive accessibility certification. Scores may vary between runs. SEO was not included in the supplied reports.
+
+| Regression check | Result |
+| --- | --- |
+| `pytest -q` | PASS — 258 tests, 24 subtests (9.61 seconds) |
+| `python manage.py check` | PASS — 0 issues |
+| S3 logo HTTP response and cache header | PASS |
+
+**Status:** Optimisation implemented and locally verified. Remaining page audits, final deployment and production verification are pending.
+
+---
+
+### Customer Account — Wireframe Review
+
+The original wireframes proposed a separate account dashboard with sidebar navigation on desktop and a navigation list on mobile.
+
+The final implementation uses a unified, responsive My Profile page, providing direct access to personal details, delivery addresses, order history and account deletion.
+
+This design reduces unnecessary navigation steps while retaining the planned account management functionality.
+
+The layout was visually reviewed on desktop, tablet (768px) and mobile (440px).
+
+**Result:** PASS — No further layout changes required.
+
+### Header and Footer — Final Layout Review
+
+The shared header and footer were visually reviewed on desktop, tablet (768px) and mobile (440px).
+
+The final implementation provides:
+
+- Consistent branding across screen sizes.
+- Responsive navigation with a collapsible mobile menu.
+- A visible shopping bag icon and item count across screen sizes.
+- A consistent footer containing copyright information and a demonstration store disclaimer.
+
+**Result:** PASS — No further layout changes required.
+
+### Final Wireframe Review Summary
+
+| Page or Component | Review Result |
+| --- | --- |
+| Home Page | PASS |
+| Product Catalogue | PASS |
+| Product Detail Page | PASS |
+| Shopping Bag | PASS |
+| Checkout | PASS |
+| Payment Status Pages | PASS |
+| Customer Account | PASS |
+| Header and Navigation | PASS |
+| Footer | PASS |
+
+The final implementation retains the planned functionality while incorporating justified usability and responsive design improvements.
+
+The original wireframes are retained as evidence of the initial design and planning process.
+
+**Status:** Completed.
+
 ## AI Tools Usage
 
 ### Wireframe Design
@@ -1812,3 +2165,15 @@ OpenAI ChatGPT image generation was used to create initial desktop and mobile wi
 OpenAI ChatGPT image generation was also used to create the KiteSurf Store logo concepts, the standalone kitesurfer symbol and the visual style-guide mockup. The user selected the teal-based Coastal Minimal palette and Inter typography after reviewing alternatives. AI-assisted images were used for design exploration; the website's functional interface will be implemented in HTML, CSS, Bootstrap and Django templates rather than embedding the mockup as a page image.
 
 The visual concept includes illustrative product images and names. These are design placeholders, not verified photographs or accurate specifications of products for sale. Any third-party product imagery used in the finished site will require appropriate usage rights and attribution where applicable.
+
+### Homepage Category Imagery
+
+OpenAI ChatGPT image generation was used to create illustrative equipment category images for Accessories, Boards and Kites during ENH02.
+
+The images follow the project's Coastal Minimal visual identity and were optimised to WebP format for website delivery.
+
+These images are illustrative category artwork rather than photographs of specific products offered for sale.
+
+### Homepage Hero Imagery
+
+OpenAI ChatGPT image generation was used to create the homepage lifestyle hero image depicting a family with kitesurfing equipment on a beach. The image is illustrative AI-generated artwork, not a photograph of actual customers. Responsive WebP variants were produced using Pillow during FINAL01. ChatGPT also assisted with performance optimisation planning and implementation guidance.

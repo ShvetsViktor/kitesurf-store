@@ -21,6 +21,24 @@ class CheckoutForm(forms.ModelForm):
             "postcode",
         )
 
+    def __init__(self, *args, **kwargs):
+        """Apply Bootstrap styling to checkout fields."""
+        super().__init__(*args, **kwargs)
+
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
+
+    def full_clean(self):
+        """Apply Bootstrap error styling after form validation."""
+        super().full_clean()
+
+        for name, field in self.fields.items():
+            field.widget.attrs["class"] = (
+                "form-control is-invalid"
+                if name in self.errors
+                else "form-control"
+            )
+
     def clean_postcode(self):
         """Validate and normalise a UK postcode."""
         postcode = self.cleaned_data["postcode"].strip().upper()

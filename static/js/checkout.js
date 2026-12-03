@@ -11,8 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const feedback = document.querySelector("#address-feedback");
 
     if (checkoutForm) {
-        const paymentButton = checkoutForm.querySelector(
-            'button[type="submit"]'
+        const paymentButton = Array.from(checkoutForm.elements).find(
+            element => element.tagName === "BUTTON" &&
+                element.type === "submit"
         );
 
         if (paymentButton) {

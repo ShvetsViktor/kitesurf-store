@@ -930,7 +930,10 @@ class ProductCatalogueQueryTests(TestCase):
         response = self.client.get(reverse("product_list"))
         url = reverse("product_detail", args=[self.active_product.pk])
 
-        self.assertContains(response, f'<a href="{url}"')
+        self.assertRegex(
+            response.content.decode(),
+            rf'<a\s+href="{url}"',
+        )
 
 
 class ProductDetailViewTests(TestCase):
@@ -1163,7 +1166,8 @@ class ProductDetailViewTests(TestCase):
         self.assertContains(response, second_image.image.url)
         self.assertNotContains(response, "default-image-fallback.webp")
 
-    def test_product_detail_does_not_duplicate_fallback_image(self):
+    def test_product_detail_includes_fallback_image_in_thumbnails(self):
+        """Verify the fallback main image remains selectable."""
         first_image = ProductImage.objects.create(
             product=self.active_product,
             image="products/primary-image.webp",
@@ -1174,11 +1178,20 @@ class ProductDetailViewTests(TestCase):
             image="products/secondary-image.webp",
             is_primary=False
         )
+
         url = reverse("product_detail", args=[self.active_product.pk])
         response = self.client.get(url)
 
-        self.assertContains(response, first_image.image.url, count=1)
-        self.assertContains(response, second_image.image.url, count=1)
+        self.assertContains(
+            response,
+            f'data-image-url="{first_image.image.url}"',
+            count=1
+        )
+        self.assertContains(
+            response,
+            f'data-image-url="{second_image.image.url}"',
+            count=1
+        )
 
     def test_product_detail_displays_add_to_bag_form(self):
         """Verify an available product has an Add to Bag form."""

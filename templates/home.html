@@ -5,28 +5,99 @@
 
 {% block content %}
 
-<section class="container py-5">
+<!-- Hero section -->
+<section class="container py-4 py-md-5">
     <div class="row align-items-center g-4">
         <div class="col-12 col-lg-6">
             <h1>Welcome to KiteSurf Store</h1>
             <p class="lead">
                 Discover quality kitesurfing equipment for your next adventure.
             </p>
-            <a href="{% url 'product_list' %}" class="btn btn-primary">
+            <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
                 Shop Now
             </a>
         </div>
 
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-6 text-center">
             <img
-                src="{% static 'images/default-image-fallback.webp' %}"
-                alt="Kitesurfing equipment"
-                class="img-fluid"
-                width="600"
-                height="600"
+                src="{% static 'images/kitesurf-hero.webp' %}"
+                srcset="
+                    {% static 'images/kitesurf-hero-400.webp' %} 400w,
+                    {% static 'images/kitesurf-hero-800.webp' %} 800w,
+                    {% static 'images/kitesurf-hero-1200.webp' %} 1200w,
+                    {% static 'images/kitesurf-hero.webp' %} 1672w
+                "
+                sizes="
+                    (min-width: 1400px) 636px,
+                    (min-width: 1200px) 546px,
+                    (min-width: 992px) 456px,
+                    (min-width: 768px) 696px,
+                    (min-width: 576px) 516px,
+                    calc(100vw - 24px)
+                "
+                alt="Family in wetsuits with kitesurfing equipment on a tropical beach"
+                class="img-fluid rounded-3"
+                width="1672"
+                height="941"
+                fetchpriority="high"
             >
         </div>
     </div>
 </section>
 
+<!-- Product categories -->
+{% if categories %}
+    <section
+        class="container pb-5"
+        aria-labelledby="category-heading"
+    >
+        <h2 id="category-heading" class="text-center mb-4">
+            Shop by Category
+        </h2>
+
+        <div class="row g-3 justify-content-center">
+            {% for category in categories %}
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a
+                        href="{% url 'product_list' %}?category={{ category.slug|urlencode }}"
+                        class="category-card h-100"
+                    >
+                        {% if category.image_path %}
+                            <img
+                                src="{% static category.image_path %}"
+                                {% if category.small_image_path %}
+                                    srcset="
+                                        {% static category.small_image_path %} 360w,
+                                        {% static category.image_path %} 600w
+                                    "
+                                    sizes="
+                                        (max-width: 767.98px) 120px,
+                                        (min-width: 1400px) 414px,
+                                        (min-width: 1200px) 354px,
+                                        (min-width: 992px) 294px,
+                                        330px
+                                    "
+                                {% endif %}
+                                alt=""
+                                class="category-card-image"
+                                width="600"
+                                height="400"
+                            >
+                        {% endif %}
+
+                        <span class="category-card-name">
+                            {{ category.name }}
+                        </span>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script src="{% static 'js/home.js' %}" defer></script>
 {% endblock %}

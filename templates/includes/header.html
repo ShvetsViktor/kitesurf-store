@@ -1,5 +1,9 @@
 {% load static %}
-<nav class="navbar navbar-expand-sm bg-white border-bottom" aria-label="Main navigation">
+
+<nav
+    class="navbar navbar-expand-md bg-white border-bottom sticky-top"
+    aria-label="Main navigation"
+>
     <div class="container">
         <a
             class="navbar-brand"
@@ -9,13 +13,41 @@
             <img
                 src="{% static 'images/logo.webp' %}"
                 alt="KiteSurf Store"
-                class="brand-logo d-none d-sm-block"
+                class="brand-logo"
             >
-            <img
-                src="{% static 'images/logo-compact.webp' %}"
-                alt=""
-                class="brand-logo-compact d-sm-none"
-            >
+        </a>
+
+        <a
+            class="nav-link bag-nav-link d-inline-flex align-items-center ms-auto me-3 me-md-0 ms-md-3 order-md-last"
+            href="{% url 'bag_detail' %}"
+            aria-label="Shopping bag"
+        >
+            <span class="bag-icon-wrapper">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+                    <path d="M6 7h15l-1.5 9h-12L6 7Z"/>
+                    <path d="M6 7 5 4H2"/>
+                    <circle cx="9" cy="20" r="1"/>
+                    <circle cx="18" cy="20" r="1"/>
+                </svg>
+
+                <span
+                    id="bag-count"
+                    class="badge rounded-pill bg-primary"
+                >
+                    {{ bag_count }}
+                </span>
+            </span>
         </a>
 
         <button
@@ -33,53 +65,24 @@
         <div class="collapse navbar-collapse" id="mainNavbar">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'home' %}">Home</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="{% url 'product_list' %}">
-                                            Products
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a
-                        class="nav-link d-inline-flex align-items-center gap-2"
-                        href="{% url 'bag_detail' %}"
-                        aria-label="Shopping bag"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="22"
-                            height="22"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                        >
-                            <path d="M6 7h15l-1.5 9h-12L6 7Z"/>
-                            <path d="M6 7 5 4H2"/>
-                            <circle cx="9" cy="20" r="1"/>
-                            <circle cx="18" cy="20" r="1"/>
-                        </svg>
-
-                        <span>Shopping Bag</span>
-
-                        <span
-                            id="bag-count"
-                            class="badge rounded-pill bg-primary"
-                        >
-                            {{ bag_count }}
-                        </span>
+                    <a class="nav-link" href="{% url 'home' %}">
+                        Home
                     </a>
                 </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'product_list' %}">
+                        Products
+                    </a>
+                </li>
+
                 {% if user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'customer_profile' %}">
                             My Profile
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'account_logout' %}">
                             Log Out
