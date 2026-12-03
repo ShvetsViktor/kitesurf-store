@@ -754,7 +754,7 @@ The header uses Bootstrap's responsive navbar component.
 - The brand logo links to the homepage.
 - The shopping bag remains accessible when the mobile navigation is collapsed. Its item count is positioned as a badge over the shopping bag icon rather than as a separate adjacent element (FINAL01, commit `1cf47fe`).
 
-Both original logo assets remain in `static/images/`; the current refinement branch uses the full logo at all viewport sizes (commit `6131f11`). Final production verification is pending.
+The refinement branch uses the full logo at all viewport sizes (commit `6131f11`). During performance optimisation, the primary logo was resized and the unused compact logo was moved to the ignored `local_assets/` directory. The original branding references remain in `assets/readme/images/`. Final production verification is pending.
 
 #### Design System
 
@@ -782,7 +782,7 @@ The following assets have been verified:
 - Custom CSS stylesheet.
 - Inter variable font.
 - Primary WebP logo.
-- Compact WebP logo.
+- Compact WebP logo (historical verification; no longer used by the application).
 
 The Inter font was confirmed to load successfully from Amazon S3 in the browser.
 
@@ -889,6 +889,9 @@ Primary and outline-primary button styles have been implemented but have not yet
 | django-storages and boto3 | Django integration with Amazon S3 |
 | Gunicorn | Production application server |
 | [RealFaviconGenerator](https://realfavicongenerator.net/) | Cross-platform favicon generation and validation, Apple Touch icons and Web App Manifest |
+| Pillow | Offline image resizing and WebP optimisation |
+| FontTools 4.69.1 and Brotli 1.2.1 | Offline WOFF2 font subsetting in a separate local virtual environment |
+| Chrome DevTools and Lighthouse | Browser network inspection, performance and accessibility auditing |
 
 ### Local Setup
 
@@ -1199,6 +1202,7 @@ The following files and directories are excluded from version control:
 - `__pycache__/`
 - Local SQLite database files
 - Generated static and media files
+- `local_assets/` — original asset backups and local font optimisation tools
 
 Django's development mode is controlled by the `DEVELOPMENT` environment variable.
 
@@ -1225,6 +1229,14 @@ The project uses `boto3`, `django-storages` and custom `StaticStorage` and `Medi
 When `USE_AWS` is enabled, Django's `STORAGES` setting routes collected static files to the S3 `static/` prefix and uploaded product images to the `media/products/` prefix.
 
 Product image uploads and retrieval have been manually verified through Django Admin.
+
+#### Static Asset Browser Caching — 3 December 2026
+
+The `staticfiles` backend in `config/settings.py` now sets `object_parameters` to `{'CacheControl': 'public, max-age=86400'}`. This enables browser caching of static assets for 24 hours without applying the setting to the media backend.
+
+An ordinary `collectstatic --noinput` run skipped 156 unchanged files. Existing objects under the S3 `static/` prefix were therefore updated using boto3 self-copy operations with `MetadataDirective="REPLACE"`, retaining existing custom metadata and common content headers. No explicit deletion was performed and the `media/` prefix was not targeted.
+
+The logo URL subsequently returned HTTP 200 with `Cache-Control: public, max-age=86400`, unchanged ETag, content type and content length. Future static uploads use the configured cache policy. Existing filenames are not content-versioned, so returning visitors may retain older assets for up to 24 hours. Final production verification remains pending.
 
 #### Verified Static File Delivery — 9 November 2026
 
@@ -2050,7 +2062,50 @@ BUG01 and BUG02 document previously resolved defects rather than new functionali
 
 ### Verification Status
 
-The latest consolidated baseline remains 258 Python tests, 24 subtests and 7 Jest tests across 2 suites (2 December 2026). The subsequent toast-related Jest run passed 7 tests. The final refinement branch requires a consolidated regression run, merge, Heroku deployment and final responsive, accessibility, browser and markup verification. No subsequent test or deployment result is claimed from commit history alone.
+The latest Python regression run on 3 December 2026, following image, font and S3 caching changes, passed 258 tests and 24 subtests in 9.61 seconds. Django system checks reported no issues. The latest recorded Jest run remains the toast-related run of 3 December 2026 (7 tests across 2 suites). A final consolidated regression run, merge, Heroku deployment and remaining responsive, accessibility, browser and markup verification are still required.
+
+### Static Asset and Performance Optimisation — 3 December 2026
+
+The homepage and shared static assets were refined following a local mobile Lighthouse performance score of 80. The changes preserve the existing design and functionality while reducing unnecessary downloads.
+
+- Replaced the homepage placeholder with an AI-generated kitesurfing lifestyle hero image, with descriptive alternative text, explicit dimensions and high fetch priority.
+- Added responsive WebP hero variants (400 × 225, 800 × 450 and 1200 × 675 pixels) using `srcset` and `sizes`; the original 1672 × 941 image is retained.
+- Resized the primary logo to 432 × 144 pixels and removed the unused compact logo from the application static directory and its unused CSS rule.
+- Added 360 × 240 WebP category variants alongside the existing 600 × 400 images, with responsive source selection and fallback handling.
+- Subset the self-hosted Inter variable WOFF2 font to Latin characters and selected combining marks, punctuation, currency and other symbols, retaining the existing CSS font configuration and licence file.
+- Enabled 24-hour browser caching for S3 static assets (see [AWS S3 Configuration](#aws-s3-configuration)).
+
+Pillow was used for offline image optimisation. FontTools 4.69.1 and Brotli 1.2.1 were installed in a separate virtual environment under `local_assets/`, which also contains original asset backups and is excluded from Git. No new application runtime dependencies were introduced.
+
+| Asset | Before | After |
+| --- | ---: | ---: |
+| Primary logo | 226.1 KiB | 15.2 KiB |
+| Inter variable font | 344 KiB | 187 KiB |
+| Hero image | 213.7 KiB | 27 / 75.9 / 131.4 KiB (responsive variants) |
+| Accessories category | 41.4 KiB | 13.6 KiB (small variant) |
+| Boards category | 34.5 KiB | 11.9 KiB (small variant) |
+| Kites category | 25.6 KiB | 8.7 KiB (small variant) |
+
+Chrome DevTools Network inspection confirmed successful delivery of the optimised assets from S3. The observed desktop network run recorded 15 requests and approximately 429 kB transferred.
+
+#### Lighthouse Results — 3 December 2026
+
+| Page | Lighthouse device | Performance | Accessibility | Best Practices |
+| --- | --- | ---: | ---: | ---: |
+| Home — before optimisation | Mobile | 80 | 100 | 100 |
+| Home — after optimisation | Mobile | 96 | 100 | 100 |
+| Home — after optimisation | Desktop | 99 | 100 | 100 |
+| Products — after optimisation | Mobile | 93 | 100 | 100 |
+
+The observed mobile homepage performance score improved by 16 points. All three audited categories scored at least 90 in the recorded post-optimisation runs. These are individual Lighthouse measurements from localhost (`127.0.0.1:8000`) with S3 asset delivery, not production measurements or comprehensive accessibility certification. Scores may vary between runs. SEO was not included in the supplied reports.
+
+| Regression check | Result |
+| --- | --- |
+| `pytest -q` | PASS — 258 tests, 24 subtests (9.61 seconds) |
+| `python manage.py check` | PASS — 0 issues |
+| S3 logo HTTP response and cache header | PASS |
+
+**Status:** Optimisation implemented and locally verified. Remaining page audits, final deployment and production verification are pending.
 
 ---
 
@@ -2118,3 +2173,7 @@ OpenAI ChatGPT image generation was used to create illustrative equipment catego
 The images follow the project's Coastal Minimal visual identity and were optimised to WebP format for website delivery.
 
 These images are illustrative category artwork rather than photographs of specific products offered for sale.
+
+### Homepage Hero Imagery
+
+OpenAI ChatGPT image generation was used to create the homepage lifestyle hero image depicting a family with kitesurfing equipment on a beach. The image is illustrative AI-generated artwork, not a photograph of actual customers. Responsive WebP variants were produced using Pillow during FINAL01. ChatGPT also assisted with performance optimisation planning and implementation guidance.
