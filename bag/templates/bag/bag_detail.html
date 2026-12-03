@@ -181,7 +181,7 @@
                 id="proceed-to-checkout"
                 class="btn btn-primary btn-lg order-sm-2"
             >
-                Proceed to Checkout
+                Proceed to Checkout <span aria-hidden="true">→</span>
             </a>
         {% endif %}
 
@@ -189,7 +189,7 @@
             href="{% url 'product_list' %}"
             class="btn btn-outline-primary btn-lg order-sm-1"
         >
-            Continue Shopping
+            <span aria-hidden="true">←</span> Continue Shopping
         </a>
     </div>
 </section>
