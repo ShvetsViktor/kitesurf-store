@@ -2,6 +2,8 @@ from django.db import models
 
 
 class Category(models.Model):
+    """Represent a category of kitesurfing products."""
+
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(max_length=50, unique=True)
     description = models.TextField(blank=True)
@@ -15,6 +17,8 @@ class Category(models.Model):
 
 
 class Product(models.Model):
+    """Represent a product in the store catalogue."""
+
     category = models.ForeignKey(
         Category,
         on_delete=models.PROTECT,
@@ -51,6 +55,7 @@ class Product(models.Model):
 
     @property
     def is_available(self):
+        """Return whether the product is active and in stock."""
         return self.is_active and self.stock > 0
 
     def __str__(self):
@@ -58,6 +63,8 @@ class Product(models.Model):
 
 
 class ProductImage(models.Model):
+    """Represent an image associated with a catalogue product."""
+
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,

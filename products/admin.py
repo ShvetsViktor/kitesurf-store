@@ -19,6 +19,7 @@ class ProductImageInlineFormSet(BaseInlineFormSet):
     """Ensure that each product has at most one primary image."""
 
     def clean(self):
+        """Validate that no more than one image is marked as primary."""
         super().clean()
 
         if any(self.errors):
