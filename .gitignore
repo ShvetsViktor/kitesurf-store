@@ -18,3 +18,4 @@ staticfiles/
 media/
 node_modules/
 coverage/
+/local_assets/

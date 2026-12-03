@@ -10,8 +10,14 @@ def home(request):
 
     for category in categories:
         image_path = f"images/categories/{category.slug}.webp"
+        small_image_path = f"images/categories/{category.slug}-small.webp"
+
         category.image_path = (
             image_path if finders.find(image_path) else None
+        )
+
+        category.small_image_path = (
+            small_image_path if finders.find(small_image_path) else None
         )
 
     return render(
