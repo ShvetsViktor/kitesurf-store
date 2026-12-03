@@ -18,6 +18,7 @@
     --color-surface: #ffffff;
     --color-heading: #1e293b;
     --color-body: #334155;
+    --color-focus: #c2410c;
 }
 
 /* Base styles */
@@ -442,6 +443,7 @@ p {
 /* Accessibility */
 
 :focus-visible {
-    outline: 3px solid var(--color-sky);
+    outline: 3px solid var(--color-focus) !important;
     outline-offset: 3px;
+    box-shadow: none !important;
 }
