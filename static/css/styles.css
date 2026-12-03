@@ -83,12 +83,35 @@ p {
 
 /* Shopping bag navigation */
 
+.bag-nav-link {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    border-radius: 0.375rem;
+}
+
+.bag-icon-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 #bag-count {
+    position: absolute;
+    top: -7px;
+    left: 17px;
     background-color: var(--color-primary) !important;
     color: #fff;
-    font-size: 0.75rem;
-    min-width: 1.4rem;
-    padding: 0.35rem 0.45rem;
+    border: 2px solid var(--color-surface);
+    font-size: 0.65rem;
+    min-width: 18px;
+    min-height: 18px;
+    padding: 2px 4px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Brand logos */
