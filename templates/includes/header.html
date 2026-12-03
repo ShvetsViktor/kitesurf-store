@@ -1,7 +1,7 @@
 {% load static %}
 
 <nav
-    class="navbar navbar-expand-sm bg-white border-bottom sticky-top"
+    class="navbar navbar-expand-md bg-white border-bottom sticky-top"
     aria-label="Main navigation"
 >
     <div class="container">
@@ -13,17 +13,12 @@
             <img
                 src="{% static 'images/logo.webp' %}"
                 alt="KiteSurf Store"
-                class="brand-logo d-none d-sm-block"
-            >
-            <img
-                src="{% static 'images/logo-compact.webp' %}"
-                alt=""
-                class="brand-logo-compact d-sm-none"
+                class="brand-logo"
             >
         </a>
 
         <a
-            class="nav-link bag-nav-link d-inline-flex align-items-center ms-auto me-3 me-sm-0 ms-sm-3 order-sm-last"
+            class="nav-link bag-nav-link d-inline-flex align-items-center ms-auto me-3 me-md-0 ms-md-3 order-md-last"
             href="{% url 'bag_detail' %}"
             aria-label="Shopping bag"
         >
