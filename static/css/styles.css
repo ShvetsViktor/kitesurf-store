@@ -135,6 +135,69 @@ p {
     --bs-btn-disabled-border-color: var(--color-primary);
 }
 
+/* Homepage category cards */
+
+.category-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface);
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    color: var(--color-heading);
+    text-decoration: none;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.category-card:hover,
+.category-card:focus-visible {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    box-shadow: 0 4px 16px rgb(15 23 42 / 8%);
+}
+
+.category-card-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.category-card-image[hidden] {
+    display: none;
+}
+
+.category-card-name {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+    padding: 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .category-card {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .category-card-image {
+        width: 120px;
+        height: 80px;
+        flex-shrink: 0;
+    }
+
+    .category-card-name {
+        justify-content: flex-start;
+        text-align: left;
+    }
+}
+
 /* Product detail gallery */
 
 .product-gallery-main {
