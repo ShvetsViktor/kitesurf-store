@@ -304,10 +304,10 @@ class CheckoutSuccessTests(TestCase):
         self.assertContains(response, self.order.order_number)
 
     def test_pending_order_displays_refresh_script(self):
-        """Automatically retry while payment confirmation is pending."""
+        """Load the refresh script while payment is pending."""
         response = self.get_success_page()
 
-        self.assertContains(response, "window.location.reload()")
+        self.assertContains(response, "js/checkout-success.js")
 
     def test_paid_order_remains_confirmed_after_refresh(self):
         """A paid order remains confirmed when the page is refreshed."""
@@ -321,14 +321,14 @@ class CheckoutSuccessTests(TestCase):
         self.assertContains(response, self.order.order_number)
         self.assertEqual(self.client.session.get("bag", {}), {})
 
-    def test_pending_order_uses_session_specific_refresh_counter(self):
-        """Use a separate refresh counter for each Stripe Checkout Session."""
+    def test_paid_order_does_not_load_refresh_script(self):
+        """Do not load the refresh script after confirmed payment."""
+        self.order.status = Order.Status.PAID
+        self.order.save(update_fields=["status"])
+
         response = self.get_success_page()
 
-        self.assertContains(
-            response,
-            "checkoutRefreshCount_${checkoutSessionId}"
-        )
+        self.assertNotContains(response, "js/checkout-success.js")
 
 
 @override_settings(

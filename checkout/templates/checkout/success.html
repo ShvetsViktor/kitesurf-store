@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
 <section class="container py-4 py-md-5">
@@ -117,31 +118,15 @@
                     Continue Shopping
                 </a>
             </div>
-
-            <script>
-                const checkoutSessionId = new URLSearchParams(
-                    window.location.search
-                ).get("session_id");
-
-                const refreshKey = `checkoutRefreshCount_${checkoutSessionId}`;
-
-                const refreshCount = Number(
-                    sessionStorage.getItem(refreshKey) || 0
-                );
-
-                if (refreshCount < 5) {
-                    sessionStorage.setItem(
-                        refreshKey,
-                        refreshCount + 1
-                    );
-
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 3000);
-                }
-            </script>
         {% endif %}
 
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    {% if not payment_confirmed %}
+        <script src="{% static 'js/checkout-success.js' %}" defer></script>
+    {% endif %}
 {% endblock %}
