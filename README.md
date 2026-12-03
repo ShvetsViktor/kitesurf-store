@@ -191,7 +191,13 @@ The requirements are prioritised using the MoSCoW method:
 
 ### Should Have
 
-No features are currently assigned to this priority. The initial development plan focuses on essential requirements before optional improvements.
+The initial development plan focused on essential requirements. The following enhancement was completed during final refinement.
+
+| ID | User Story | Status |
+| --- | --- | --- |
+| [ENH01 (#53)](https://github.com/ShvetsViktor/kitesurf-store/issues/53) | As a customer, I want to select and enlarge different product images so that I can examine the product from multiple perspectives before making a purchase decision. | Completed — 3 December 2026 |
+
+ENH01 extends US02 without changing the original Must Have requirements.
 
 ### Could Have
 
@@ -230,6 +236,8 @@ FEAT03 — Checkout, Stripe Payments and Orders has completed implementation, au
 FEAT03 was merged into `main` through PR #50 and verified on Heroku on 1 December 2026.
 
 FEAT04 implements customer order history and order details (US11), including the associated ownership and privacy requirements of US25. Implementation, merge into `main` and Heroku verification are complete as of 2 December 2026.
+
+ENH01 — Interactive Product Image Gallery (#53) was implemented, manually tested and committed to `feature/final-refinement` on 3 December 2026 as part of M5. Final regression and deployment verification are tracked under FINAL01 #52.
 
 Implementation details, automated tests and deployment verification are documented in the relevant sections of this README.
 
@@ -1430,7 +1438,7 @@ PLAN07 is complete.
 
 ## Product Detail Page
 
-**Status:** Completed and deployed — PLAN08 / GitHub Issue #41 (17 November 2026).
+**Status:** Original implementation completed and deployed — PLAN08 / GitHub Issue #41 (17 November 2026). Interactive gallery enhancement ENH01 (#53) completed and manually verified locally on 3 December 2026; final deployment verification is pending.
 
 Individual product pages are available at `/products/<int:pk>/`. Visitors can open a product detail page from the catalogue and return using the **Back to Products** link.
 
@@ -1448,16 +1456,32 @@ The page displays the product's category, name, description, price in GBP and st
 ### Product Image Gallery and Fallback
 
 - A designated primary image is displayed as the main product image.
-- Additional images are displayed as thumbnails without duplicating the main image.
+- When multiple images exist, all images, including the primary image, are displayed as selectable thumbnails. Single-image products do not display thumbnails.
 - If images exist but none is designated primary, the first available image is used as the main image.
 - If the product has no images, the default placeholder image is displayed.
 - Product media URLs use the configured storage backend; AWS S3 image delivery was manually verified in production.
 
-The `Product.primary_image` property implements the image selection fallback. The image gallery excludes the selected main image from the thumbnail list by comparing image IDs rather than relying only on `is_primary`.
+The `Product.primary_image` property implements the image selection fallback.
+
+#### Interactive Product Image Gallery — ENH01 (#53)
+
+Implemented during FINAL01 on 3 December 2026. Semantic thumbnail buttons in `products/templates/products/product_detail.html` use accessible labels and `aria-pressed`. Vanilla JavaScript in `static/js/product-gallery.js` updates the main image from `data-image-url` without reloading the page and synchronises the selected thumbnail state.
+
+Gallery styles in `static/css/styles.css` provide a teal selected border, responsive thumbnail wrapping and a square main image area capped at 450px. `object-fit: contain` preserves image proportions and prevents layout shifts when switching between images of different aspect ratios. Existing keyboard focus indicators are retained. No backend changes, migrations or additional dependencies were required.
+
+| Manual verification — 3 December 2026 | Result |
+| --- | --- |
+| Primary image, thumbnail switching and return to primary image | PASS |
+| Selected thumbnail feedback and keyboard interaction | PASS |
+| Single-image and missing-image fallback behaviour | PASS |
+| Mobile and desktop gallery interaction | PASS |
+| Layout stability and image proportions | PASS |
+
+Full-screen viewing, magnification, carousels and swipe gestures are outside scope. Final automated regression and Heroku verification are tracked under FINAL01 #52.
 
 ### Automated Testing
 
-The PDP and image fallback behaviour were developed and verified using TDD and regression tests. Coverage includes:
+The original PDP and image fallback behaviour were developed and verified using TDD and regression tests during PLAN08. Original coverage includes:
 
 - Successful rendering of active products.
 - HTTP 404 responses for nonexistent and inactive products.
@@ -1465,7 +1489,7 @@ The PDP and image fallback behaviour were developed and verified using TDD and r
 - Main image and additional image rendering.
 - Fallback to the first image when no primary is designated.
 - Placeholder rendering when no images exist.
-- Prevention of duplicated main images in the thumbnail gallery.
+- Prevention of duplicated main images in the original static thumbnail gallery (superseded by ENH01, which intentionally includes the primary image among selectable thumbnails).
 
 **Final local verification (17 November 2026):** `pytest -q` — **81 passed, 2 subtests passed**; `python manage.py check` — **0 issues**.
 
