@@ -7,9 +7,8 @@
 
     <div class="row g-4">
         <div class="col-lg-8">
-            <div class="card">
+            <div class="card checkout-card">
                 <div class="card-body">
-                    <h2 class="h5 mb-4">Delivery Details</h2>
 
                     {% if saved_addresses %}
                         <form
@@ -77,68 +76,142 @@
                             </div>
                         {% endif %}
 
-                        {% for field in form %}
-                            <div class="mb-3">
-                                <label
-                                    for="{{ field.id_for_label }}"
-                                    class="form-label"
-                                >
-                                    {{ field.label }}
-                                </label>
+                        <h2 class="h5 checkout-section-heading mb-3">
+                            <span class="checkout-step" aria-hidden="true">1</span>
+                            Contact Details
+                        </h2>
 
-                                {{ field }}
+                        <div class="row">
+                            {% for field in form %}
+                                {% if field.name == "full_name" or field.name == "email" or field.name == "phone_number" %}
+                                    <div class="{% if field.name == 'full_name' %}col-12{% else %}col-12 col-md-6{% endif %} mb-3">
+                                        <label
+                                            for="{{ field.id_for_label }}"
+                                            class="form-label"
+                                        >
+                                            {{ field.label }}
+                                            {% if field.field.required %}
+                                                <span class="text-danger" aria-hidden="true">*</span>
+                                            {% endif %}
+                                        </label>
 
-                                {% if field.errors %}
-                                    <div
-                                        class="invalid-feedback"
-                                        id="{{ field.auto_id }}_error"
-                                    >
-                                        {% for error in field.errors %}
-                                            <div>{{ error }}</div>
-                                        {% endfor %}
+                                        {{ field }}
+
+                                        {% if field.errors %}
+                                            <div
+                                                class="invalid-feedback"
+                                                id="{{ field.auto_id }}_error"
+                                            >
+                                                {% for error in field.errors %}
+                                                    <div>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
                                     </div>
                                 {% endif %}
-                            </div>
-                        {% endfor %}
+                            {% endfor %}
+                        </div>
 
-                        <p class="small text-body-secondary mb-3">
-                            Payments are processed in test mode.
-                            No real charges will be made.
-                        </p>
+                        <hr class="my-4">
 
-                        <button
-                            type="submit"
-                            class="btn btn-primary"
-                        >
-                            Continue to Payment
-                        </button>
+                        <h2 class="h5 checkout-section-heading mb-3">
+                            <span class="checkout-step" aria-hidden="true">2</span>
+                            Delivery Address
+                        </h2>
+
+                        <div class="row">
+                            {% for field in form %}
+                                {% if field.name != "full_name" and field.name != "email" and field.name != "phone_number" %}
+                                    <div class="{% if field.name == 'city' or field.name == 'county' or field.name == 'postcode' %}col-12 col-md-6{% else %}col-12{% endif %} mb-3">
+                                        <label
+                                            for="{{ field.id_for_label }}"
+                                            class="form-label"
+                                        >
+                                            {{ field.label }}
+                                            {% if field.field.required %}
+                                                <span class="text-danger" aria-hidden="true">*</span>
+                                            {% endif %}
+                                        </label>
+
+                                        {{ field }}
+
+                                        {% if field.errors %}
+                                            <div
+                                                class="invalid-feedback"
+                                                id="{{ field.auto_id }}_error"
+                                            >
+                                                {% for error in field.errors %}
+                                                    <div>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
                     </form>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-4">
-            <div class="card">
+            <div class="card checkout-card checkout-summary">
                 <div class="card-body">
                     <h2 class="h5 mb-3">Order Summary</h2>
 
                     {% for item in items %}
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>
+                        <div class="checkout-summary-row mb-2">
+                            <span class="checkout-summary-product">
                                 {{ item.product.name }}
                                 × {{ item.quantity }}
                             </span>
 
-                            <span>£{{ item.subtotal }}</span>
+                            <span class="text-nowrap">
+                                £{{ item.subtotal }}
+                            </span>
                         </div>
                     {% endfor %}
 
                     <hr>
 
-                    <div class="d-flex justify-content-between">
-                        <strong>Total</strong>
-                        <strong>£{{ total }}</strong>
+                    <div class="checkout-summary-row mb-2">
+                        <span>Subtotal</span>
+                        <span class="text-nowrap">£{{ total }}</span>
                     </div>
+
+                    <div class="checkout-summary-row mb-2">
+                        <span>UK Delivery</span>
+                        <span>£0.00</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="checkout-summary-row fs-5 mb-4">
+                        <strong>Total</strong>
+                        <strong class="text-nowrap">£{{ total }}</strong>
+                    </div>
+
+                    <p class="small text-body-secondary mb-3">
+                        Payments are processed in test mode.
+                        No real charges will be made.
+                    </p>
+
+                    <button
+                        type="submit"
+                        form="checkout-form"
+                        class="btn btn-primary btn-lg w-100"
+                    >
+                        Continue to Payment
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                    <a
+                        href="{% url 'bag_detail' %}"
+                        class="btn btn-outline-primary w-100 mt-3"
+                    >
+                        <span aria-hidden="true">←</span>
+                        Back to Shopping Bag
+                    </a>
                 </div>
             </div>
         </div>
