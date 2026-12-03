@@ -191,13 +191,14 @@ The requirements are prioritised using the MoSCoW method:
 
 ### Should Have
 
-The initial development plan focused on essential requirements. The following enhancement was completed during final refinement.
+The initial development plan focused on essential requirements. The following enhancements were completed during final refinement.
 
 | ID | User Story | Status |
 | --- | --- | --- |
 | [ENH01 (#53)](https://github.com/ShvetsViktor/kitesurf-store/issues/53) | As a customer, I want to select and enlarge different product images so that I can examine the product from multiple perspectives before making a purchase decision. | Completed — 3 December 2026 |
+| [ENH02 (#54)](https://github.com/ShvetsViktor/kitesurf-store/issues/54) | As a visitor, I want to browse equipment categories directly from the homepage so that I can quickly find relevant products. | Completed — 3 December 2026 |
 
-ENH01 extends US02 without changing the original Must Have requirements.
+ENH01 extends US02, while ENH02 enhances US01 and US19 without changing the original Must Have requirements.
 
 ### Could Have
 
@@ -238,6 +239,8 @@ FEAT03 was merged into `main` through PR #50 and verified on Heroku on 1 Decembe
 FEAT04 implements customer order history and order details (US11), including the associated ownership and privacy requirements of US25. Implementation, merge into `main` and Heroku verification are complete as of 2 December 2026.
 
 ENH01 — Interactive Product Image Gallery (#53) was implemented, manually tested and committed to `feature/final-refinement` on 3 December 2026 as part of M5. Final regression and deployment verification are tracked under FINAL01 #52.
+
+ENH02 — Homepage Category Navigation (#54) was implemented, manually tested and committed to `feature/final-refinement` on 3 December 2026 as part of M5. The enhancement provides responsive visual category navigation directly from the homepage and improves alignment with the original homepage wireframe. Final regression and deployment verification are tracked under FINAL01 #52.
 
 Implementation details, automated tests and deployment verification are documented in the relevant sections of this README.
 
@@ -683,6 +686,59 @@ The application uses reusable Django templates to provide consistent navigation 
 
 The homepage is available at `/`.
 
+#### Homepage Category Navigation — ENH02 (#54)
+
+**Status:** Implemented and manually verified locally — 3 December 2026.
+
+The homepage was enhanced during FINAL01 to provide direct visual navigation to equipment categories and improve alignment with the original homepage wireframe.
+
+The implementation includes:
+
+- Category information retrieved from the existing Django catalogue models.
+- Responsive category cards displaying category names and representative images.
+- Direct navigation to the product catalogue filtered by the selected category.
+- Optimised WebP category images stored in `static/images/categories/`.
+- Semantic links with visible keyboard focus indicators.
+- Graceful handling of category image loading failures.
+- Consistent use of the existing Coastal Minimal design system and Inter typography.
+
+| Device | Layout |
+| --- | --- |
+| Mobile | Stacked horizontal category cards |
+| Tablet | Two-column category grid with the remaining card centred |
+| Desktop | Three-column category grid |
+
+##### Implementation Files
+
+| File | Purpose |
+| --- | --- |
+| `config/views.py` | Provides category data to the homepage |
+| `templates/home.html` | Renders the responsive category navigation |
+| `static/css/styles.css` | Provides responsive card styling and interaction states |
+| `static/js/home.js` | Handles category image loading failures |
+| `static/images/categories/` | Stores optimised category imagery |
+
+The enhancement reuses the existing catalogue filtering functionality without introducing new database models or additional third-party dependencies.
+
+##### Manual Verification — 3 December 2026
+
+| Check | Result |
+| --- | --- |
+| Category card rendering | PASS |
+| Navigation to the filtered product catalogue | PASS |
+| Desktop layout | PASS |
+| Tablet layout — iPad Mini, 768 × 1024 | PASS |
+| Mobile layout — iPhone 16 Pro Max, 440 × 956 | PASS |
+| Keyboard navigation and visible focus indicators | PASS |
+| Category image delivery from Amazon S3 | PASS |
+| Graceful handling of blocked category image requests | PASS |
+
+Image loading failure was simulated using Chrome DevTools request blocking. The affected category retained its visible text label and navigation control without displaying a broken image.
+
+The final implementation follows the original homepage wireframe while adapting category presentation to different screen sizes.
+
+Final automated regression testing and Heroku deployment verification are tracked under FINAL01 #52.
+
 #### Responsive Navigation
 
 The header uses Bootstrap's responsive navbar component.
@@ -730,7 +786,7 @@ The Inter font was confirmed to load successfully from Amazon S3 in the browser.
 
 Cross-platform favicons were generated using RealFaviconGenerator and integrated into the shared Django base template.
 
-The favicon package is stored in `static/images/` and includes:
+The favicon package is stored in `static/images/favicons/` and includes:
 
 - `favicon.ico` — classic browser favicon.
 - `favicon.svg` — scalable vector favicon.
@@ -1896,3 +1952,11 @@ OpenAI ChatGPT image generation was used to create initial desktop and mobile wi
 OpenAI ChatGPT image generation was also used to create the KiteSurf Store logo concepts, the standalone kitesurfer symbol and the visual style-guide mockup. The user selected the teal-based Coastal Minimal palette and Inter typography after reviewing alternatives. AI-assisted images were used for design exploration; the website's functional interface will be implemented in HTML, CSS, Bootstrap and Django templates rather than embedding the mockup as a page image.
 
 The visual concept includes illustrative product images and names. These are design placeholders, not verified photographs or accurate specifications of products for sale. Any third-party product imagery used in the finished site will require appropriate usage rights and attribution where applicable.
+
+### Homepage Category Imagery
+
+OpenAI ChatGPT image generation was used to create illustrative equipment category images for Accessories, Boards and Kites during ENH02.
+
+The images follow the project's Coastal Minimal visual identity and were optimised to WebP format for website delivery.
+
+These images are illustrative category artwork rather than photographs of specific products offered for sale.
