@@ -36,7 +36,8 @@ KiteSurf Store is being developed as an original Django application for the **Ga
 10. [Customer Accounts](#customer-accounts)
 11. [Checkout, Stripe Payments and Orders](#checkout-stripe-payments-and-orders)
 12. [Customer Order History and Order Details](#customer-order-history-and-order-details)
-13. [AI Tools Usage](#ai-tools-usage)
+13. [Final Project Refinement](#final-project-refinement)
+14. [AI Tools Usage](#ai-tools-usage)
 
 Additional sections will be added as development progresses.
 
@@ -746,13 +747,14 @@ Final automated regression testing and Heroku deployment verification are tracke
 
 The header uses Bootstrap's responsive navbar component.
 
-- Below 576px: compact logo and collapsible navigation menu.
-- From 576px: full logo and horizontal navigation.
+- Below 768px: full brand logo and collapsible navigation menu.
+- From 768px: full brand logo and horizontal navigation.
+- Navigation remains sticky while scrolling (`sticky-top`).
 - The navigation toggle opens and closes the mobile menu.
 - The brand logo links to the homepage.
 - The shopping bag remains accessible when the mobile navigation is collapsed. Its item count is positioned as a badge over the shopping bag icon rather than as a separate adjacent element (FINAL01, commit `1cf47fe`).
 
-Both logo variants use optimised WebP images stored in `static/images/`.
+Both original logo assets remain in `static/images/`; the current refinement branch uses the full logo at all viewport sizes (commit `6131f11`). Final production verification is pending.
 
 #### Design System
 
@@ -1095,7 +1097,7 @@ The JavaScript tests are located in:
 
 The tests use Jest and jsdom. Backend validation, session handling and payment processing are tested separately in Python.
 
-**Latest confirmed JavaScript test run (2 December 2026):** 7 tests passed across 2 suites.
+**Latest recorded JavaScript test run (3 December 2026, following toast integration):** 7 tests passed across 2 suites in 0.403 seconds. This does not verify subsequent refinement commits.
 
 #### Latest Full Test Results — 2 December 2026
 
@@ -1541,6 +1543,33 @@ The page displays the product's category, name, description, price in GBP and st
 
 The `Product.primary_image` property implements the image selection fallback.
 
+#### Product Image Fallback Bug (#42)
+
+**Status:** Fixed and closed.
+
+[GitHub Issue #42 — PDP displays placeholder when product images have no primary image](https://github.com/ShvetsViktor/kitesurf-store/issues/42)
+
+During PLAN08, a defect was identified where the Product Detail Page displayed the fallback placeholder even when product images were available but none was designated as the primary image.
+
+The defect was resolved using TDD by updating the `Product.primary_image` property and the PDP gallery rendering logic.
+
+The fix ensured that:
+
+- An explicitly designated primary image takes priority.
+- The first available product image is displayed when no primary image is designated.
+- The fallback placeholder is displayed only when no product images exist.
+
+Automated regression tests were added, and the existing Django Admin test was updated to reflect the corrected fallback behaviour.
+
+Manual verification covered:
+
+- A single image without a primary flag.
+- Multiple images without a primary flag.
+- Multiple images with an explicitly designated primary image.
+- A product without images.
+
+**Verification:** PASS — 81 automated tests and 2 subtests passed.
+
 #### Interactive Product Image Gallery — ENH01 (#53)
 
 Implemented during FINAL01 on 3 December 2026. Semantic thumbnail buttons in `products/templates/products/product_detail.html` use accessible labels and `aria-pressed`. Vanilla JavaScript in `static/js/product-gallery.js` updates the main image from `data-image-url` without reloading the page and synchronises the selected thumbnail state.
@@ -1622,6 +1651,8 @@ The application retrieves product information from the existing `Product` model 
 Add, update and remove operations accept POST requests and return JSON responses. Server-side validation rejects invalid product IDs, unavailable products, malformed or non-positive quantities and quantities exceeding stock. Invalid requests do not overwrite valid quantities already stored in the session.
 
 ### Customer Interface and JavaScript
+
+The final refinement branch includes a compact responsive item grid, directional navigation actions and explicit free UK delivery messaging. See [Final Project Refinement](#final-project-refinement) for the latest implementation status.
 
 - Product Detail Pages provide an Add to Bag form for available products.
 - The Shopping Bag page displays selected product images, names, prices, quantities, item subtotals and the overall total.
@@ -1800,6 +1831,8 @@ The shopping bag is cleared after verified successful payment when its contents 
 
 ### Cancellation and Expiration Scope
 
+BUG03 (#58) was resolved on 3 December 2026: returning to checkout restores previously submitted contact and delivery details from the session-associated order, while preserving explicit saved-address selection and allowing edits. Guest and registered recovery were manually verified according to the closed issue. Final regression and deployment verification remain pending.
+
 Customers returning without completing payment receive cancellation feedback and retain their shopping bag. The browser return does not independently change the local order status.
 
 Matching open sessions can be reused. Outdated or expired sessions are handled during subsequent checkout attempts. Automatic processing of `checkout.session.expired` webhook events is outside scope, so abandoned unpaid orders may remain `PENDING` until a subsequent attempt or administrative review. Pending orders do not reserve stock, so no stock release is required.
@@ -1960,6 +1993,64 @@ Expected HTTP 404 responses were observed during access-control checks. Custom e
 The final local regression run on `main` confirmed 258 Python tests and 24 subtests passed in 9.94 seconds, 7 Jest tests passed across 2 suites in 0.454 seconds, no Django system check issues, no migration changes and no Git whitespace errors. The working tree was clean and `main` was up to date with `origin/main`.
 
 **Result:** FEAT04 is complete. All agreed feature development is complete; final refinement, comprehensive testing, documentation and assessment auditing remain.
+
+---
+
+## Final Project Refinement
+
+**Status:** In progress — FINAL01 #52, M5 (3 December 2026).
+
+| Metric | Status |
+| --- | ---: |
+| Total GitHub Issues | 52 |
+| Closed Issues | 46 |
+| Open Issues | 6 |
+| Completed Must Have User Stories | 26/27 (96.3%) |
+| Deferred Could Have User Stories | 3 |
+| Completed enhancement Issues | 3 |
+| Closed milestones | 4/5 |
+
+US17 (#17), QA01 (#29) and FINAL01 (#52) remain in scope. US22, US23 and US29 remain open in the deferred backlog. The original wireframes and acceptance criteria are preserved.
+
+### Shared Interface and Customer Journey
+
+- Sticky navigation keeps the Shopping Bag accessible outside the collapsed mobile menu. The item counter is an overlapping badge.
+- Bootstrap Toast notifications integrate Django Messages and asynchronous Shopping Bag feedback, with dismissal controls and a direct Shopping Bag link after successful additions. Inline validation feedback is retained.
+- Authentication forms and profile/address navigation use consistent styling and clearer validation feedback.
+- Mobile product gallery spacing was reduced after ENH01.
+- Shopping Bag items use a compact responsive grid with separate image, information and controls. The summary is sticky on large screens and static below 992px. Checkout is the primary action; Continue Shopping is secondary. Free UK delivery and demonstration notices are explicit.
+- Checkout separates contact details and delivery address into numbered sections, with responsive fields, inline errors and an order summary displaying subtotal, free UK delivery and total. The payment button submits the existing checkout form from the summary, with a return link to the Shopping Bag. The summary is sticky on large screens.
+- Confirmed, pending and cancelled payment pages use consistent responsive cards and status indicators. Confirmed payments show the order reference and appropriate navigation, including Order History for authenticated customers. Existing bounded pending-payment refresh behaviour is retained.
+
+These changes refine the original wireframe intentions without expanding the mandatory feature scope. Final comparison of the remaining wireframes and production quality assurance are still tracked under FINAL01.
+
+### Latest Refinement Changes — 3 December 2026
+
+| Commit | Change |
+| --- | --- |
+| `d766db6` | Reduce excessive mobile product gallery spacing |
+| `90c8b2a` | Refine responsive Shopping Bag layout and navigation |
+| `6131f11` | Unify header logo and improve responsive navigation |
+| `20f4488` | Add directional arrows to Shopping Bag actions |
+| `4b0340e` | Refine responsive checkout layout and payment controls |
+| `1f9df29` | Restore checkout details after payment cancellation (BUG03 #58) |
+| `b725dfb` | Refine responsive payment status pages |
+
+The exported local branch `feature/final-refinement` was clean at `b725dfb`; `main` and `origin/main` remained at `d5a488a`. These changes are committed locally, not confirmed merged or deployed. The export does not contain a new consolidated regression result.
+
+### Resolved Defects Recorded for Traceability
+
+| Issue | Defect | Status |
+| --- | --- | --- |
+| #56 | BUG01 — Prevent Duplicate Checkout Submissions | Closed — historical FEAT03 fix |
+| #57 | BUG02 — Prevent Product Gallery Layout Shift | Closed — ENH01 fix |
+| #58 | BUG03 — Restore Checkout Details After Payment Cancellation | Closed — final refinement fix |
+
+BUG01 and BUG02 document previously resolved defects rather than new functionality. BUG03 restores contact and delivery information from the session-associated order for guest and registered customers. The lookup is restricted to the current customer profile and pending, cancelled or expired orders; explicit saved-address selection takes precedence. Customers can edit the restored details. Issue #58 records successful manual verification for both checkout types. No new database model is required. Final regression and production verification remain pending.
+
+### Verification Status
+
+The latest consolidated baseline remains 258 Python tests, 24 subtests and 7 Jest tests across 2 suites (2 December 2026). The subsequent toast-related Jest run passed 7 tests. The final refinement branch requires a consolidated regression run, merge, Heroku deployment and final responsive, accessibility, browser and markup verification. No subsequent test or deployment result is claimed from commit history alone.
 
 ---
 
