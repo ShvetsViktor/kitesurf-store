@@ -166,6 +166,11 @@ if 'USE_AWS' in os.environ:
         },
         'staticfiles': {
             'BACKEND': 'custom_storages.StaticStorage',
+            'OPTIONS': {
+                'object_parameters': {
+                    'CacheControl': 'public, max-age=86400',
+                },
+            },
         },
     }
 
