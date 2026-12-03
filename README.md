@@ -2054,6 +2054,51 @@ The latest consolidated baseline remains 258 Python tests, 24 subtests and 7 Jes
 
 ---
 
+### Customer Account — Wireframe Review
+
+The original wireframes proposed a separate account dashboard with sidebar navigation on desktop and a navigation list on mobile.
+
+The final implementation uses a unified, responsive My Profile page, providing direct access to personal details, delivery addresses, order history and account deletion.
+
+This design reduces unnecessary navigation steps while retaining the planned account management functionality.
+
+The layout was visually reviewed on desktop, tablet (768px) and mobile (440px).
+
+**Result:** PASS — No further layout changes required.
+
+### Header and Footer — Final Layout Review
+
+The shared header and footer were visually reviewed on desktop, tablet (768px) and mobile (440px).
+
+The final implementation provides:
+
+- Consistent branding across screen sizes.
+- Responsive navigation with a collapsible mobile menu.
+- A visible shopping bag icon and item count across screen sizes.
+- A consistent footer containing copyright information and a demonstration store disclaimer.
+
+**Result:** PASS — No further layout changes required.
+
+### Final Wireframe Review Summary
+
+| Page or Component | Review Result |
+| --- | --- |
+| Home Page | PASS |
+| Product Catalogue | PASS |
+| Product Detail Page | PASS |
+| Shopping Bag | PASS |
+| Checkout | PASS |
+| Payment Status Pages | PASS |
+| Customer Account | PASS |
+| Header and Navigation | PASS |
+| Footer | PASS |
+
+The final implementation retains the planned functionality while incorporating justified usability and responsive design improvements.
+
+The original wireframes are retained as evidence of the initial design and planning process.
+
+**Status:** Completed.
+
 ## AI Tools Usage
 
 ### Wireframe Design
