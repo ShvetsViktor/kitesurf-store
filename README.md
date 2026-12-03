@@ -716,6 +716,65 @@ The following assets have been verified:
 
 The Inter font was confirmed to load successfully from Amazon S3 in the browser.
 
+#### Favicon and Browser Branding
+
+**Status:** Implemented and verified locally — 3 December 2026 (FINAL01).
+
+Cross-platform favicons were generated using RealFaviconGenerator and integrated into the shared Django base template.
+
+The favicon package is stored in `static/images/` and includes:
+
+- `favicon.ico` — classic browser favicon.
+- `favicon.svg` — scalable vector favicon.
+- `favicon-96x96.png` — PNG browser favicon.
+- `apple-touch-icon.png` — Apple device home screen icon.
+- `site.webmanifest` — application branding metadata.
+- `web-app-manifest-192x192.png` — manifest icon.
+- `web-app-manifest-512x512.png` — manifest icon.
+
+The Web App Manifest uses the KiteSurf Store name, brand theme colour (`#007f86`) and relative icon paths compatible with Amazon S3 asset delivery.
+
+All seven files were uploaded to Amazon S3 using Django's `collectstatic` command.
+
+| Verification | Result |
+| --- | --- |
+| Static file collection | PASS — 7 new files uploaded |
+| ICO, SVG and manifest HTTP availability | PASS — HTTP 200 |
+| Favicon formats and dimensions | PASS |
+| Apple Touch icon and application title | PASS |
+| Web App Manifest configuration | PASS |
+| RealFaviconGenerator validation | PASS — no errors or warnings |
+
+The favicon package provides browser and device branding without introducing Progressive Web Application (PWA) functionality.
+
+#### Custom Error Pages
+
+**Status:** Implemented and verified locally — 3 December 2026 (FINAL01).
+
+Custom error templates provide consistent branding and clear customer-facing feedback when an error occurs.
+
+- `templates/404.html` — Page Not Found.
+- `templates/500.html` — Internal Server Error.
+
+The 404 page extends the shared base template and provides navigation to the homepage and product catalogue.
+
+The 500 page uses a standalone template to minimise dependencies on application context and database-backed navigation during server errors.
+
+Both pages display the KiteSurf Store branding, clear error messages and navigation back to the homepage without exposing technical exception details.
+
+| Verification | Result |
+| --- | --- |
+| Custom 404 page rendering with DEBUG disabled | PASS |
+| Custom 500 template rendering | PASS |
+| Django standard server error handler | PASS — HTTP 500 |
+| Brand logo and stylesheet rendering | PASS |
+| Customer-facing error messages | PASS |
+| Technical exception details not displayed | PASS |
+
+The 500 template was verified using Django's standard error handler and a locally generated HTML preview without deliberately triggering a production server failure.
+
+Final Heroku verification will be completed following deployment of FINAL01.
+
 #### Testing and Verification
 
 | Check | Result |
@@ -759,6 +818,7 @@ Primary and outline-primary button styles have been implemented but have not yet
 | Gmail SMTP | Account verification, password reset and order confirmation email delivery |
 | django-storages and boto3 | Django integration with Amazon S3 |
 | Gunicorn | Production application server |
+| [RealFaviconGenerator](https://realfavicongenerator.net/) | Cross-platform favicon generation and validation, Apple Touch icons and Web App Manifest |
 
 ### Local Setup
 
