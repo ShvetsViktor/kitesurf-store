@@ -197,8 +197,9 @@ The initial development plan focused on essential requirements. The following en
 | --- | --- | --- |
 | [ENH01 (#53)](https://github.com/ShvetsViktor/kitesurf-store/issues/53) | As a customer, I want to select and enlarge different product images so that I can examine the product from multiple perspectives before making a purchase decision. | Completed — 3 December 2026 |
 | [ENH02 (#54)](https://github.com/ShvetsViktor/kitesurf-store/issues/54) | As a visitor, I want to browse equipment categories directly from the homepage so that I can quickly find relevant products. | Completed — 3 December 2026 |
+| [ENH03 (#55)](https://github.com/ShvetsViktor/kitesurf-store/issues/55) | As a customer, I want to browse consistently presented and responsive product cards so that I can easily compare products across different devices. | Completed — 3 December 2026 |
 
-ENH01 extends US02, while ENH02 enhances US01 and US19 without changing the original Must Have requirements.
+ENH01 extends US02, while ENH02 enhances US01 and US19. ENH03 refines US01, US02 and US17 without changing the original Must Have requirements.
 
 ### Could Have
 
@@ -241,6 +242,8 @@ FEAT04 implements customer order history and order details (US11), including the
 ENH01 — Interactive Product Image Gallery (#53) was implemented, manually tested and committed to `feature/final-refinement` on 3 December 2026 as part of M5. Final regression and deployment verification are tracked under FINAL01 #52.
 
 ENH02 — Homepage Category Navigation (#54) was implemented, manually tested and committed to `feature/final-refinement` on 3 December 2026 as part of M5. The enhancement provides responsive visual category navigation directly from the homepage and improves alignment with the original homepage wireframe. Final regression and deployment verification are tracked under FINAL01 #52.
+
+ENH03 — Responsive Product Catalogue Card Refinement (#55) was completed and closed on 3 December 2026 as part of FINAL01 and M5. Final regression and deployment verification are tracked under FINAL01 #52.
 
 Implementation details, automated tests and deployment verification are documented in the relevant sections of this README.
 
@@ -747,6 +750,7 @@ The header uses Bootstrap's responsive navbar component.
 - From 576px: full logo and horizontal navigation.
 - The navigation toggle opens and closes the mobile menu.
 - The brand logo links to the homepage.
+- The shopping bag remains accessible when the mobile navigation is collapsed. Its item count is positioned as a badge over the shopping bag icon rather than as a separate adjacent element (FINAL01, commit `1cf47fe`).
 
 Both logo variants use optimised WebP images stored in `static/images/`.
 
@@ -761,7 +765,7 @@ Implemented styling includes:
 - Responsive heading typography.
 - Customised Bootstrap primary and outline-primary buttons.
 - Consistent navigation and footer styling.
-- Visible keyboard focus indicators.
+- Consistent keyboard focus indicators using a 3px contrasting burnt-orange outline (`#c2410c`) with a 3px offset, replacing inconsistent component-specific focus shadows.
 
 The Inter font is stored in `static/fonts/InterVariable.woff2`.
 
@@ -1381,6 +1385,24 @@ Product images are retrieved through the configured Django storage backend, usin
 
 The interface uses Bootstrap's responsive grid and card components.
 
+### Responsive Product Catalogue Card Refinement — ENH03 (#55)
+
+**Status:** Completed — 3 December 2026 (FINAL01).
+
+The catalogue was refined following comparison with the original wireframes. The implementation uses consistent square image containers and `object-fit: contain` to preserve image proportions without cropping or distortion. Product information is arranged consistently within each grid row, and the entire product card is a semantic navigation link to its detail page.
+
+| Device | Layout |
+| --- | --- |
+| Mobile | Single-column vertical product cards |
+| Tablet | Two-column product grid |
+| Desktop | Three-column product grid |
+
+Horizontal mobile cards were initially considered, but vertical cards were retained following visual review of the implemented mobile interface. This is an intentional refinement of the original wireframe rather than a change to catalogue functionality.
+
+The changes are implemented in `products/templates/products/product_list.html` and `static/css/styles.css`. Existing fallback images, availability badges, search and category filtering are retained. The cards use the shared contrasting keyboard focus indicator. No new models, migrations or dependencies are required.
+
+The existing product-card navigation test required adjustment because its literal HTML assertion depended on the opening anchor tag being written on one line. The rendered link still pointed to the correct product detail page. Final automated regression testing and Heroku verification are consolidated under FINAL01 #52.
+
 ### Empty States
 
 The catalogue displays appropriate feedback when no products are available.
@@ -1608,7 +1630,7 @@ Add, update and remove operations accept POST requests and return JSON responses
 - A Continue Shopping link returns customers to the catalogue.
 - `static/js/bag.js` uses the Fetch API to submit Add, Update and Remove requests without reloading the page.
 - The script updates item subtotals and totals, removes deleted items from the DOM and displays success or error feedback.
-- The responsive Header displays a shopping bag icon and item-count badge, updated asynchronously after bag operations.
+- The responsive Header displays a shopping bag icon with an overlaid item-count badge, updated asynchronously after bag operations. The badge positioning was refined during FINAL01.
 - The bag page uses responsive product cards, an order summary and a styled empty-bag state.
 
 ### Automated Testing
