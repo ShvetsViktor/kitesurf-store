@@ -1,3 +1,5 @@
+from importlib import import_module
+
 from django.apps import AppConfig
 
 
@@ -9,4 +11,4 @@ class AccountsConfig(AppConfig):
 
     def ready(self):
         """Register account signals."""
-        from . import signals  # noqa: F401
+        import_module("accounts.signals")
