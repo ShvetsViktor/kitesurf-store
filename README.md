@@ -1100,9 +1100,11 @@ The JavaScript tests are located in:
 
 The tests use Jest and jsdom. Backend validation, session handling and payment processing are tested separately in Python.
 
-**Latest recorded JavaScript test run (3 December 2026, following toast integration):** 7 tests passed across 2 suites in 0.403 seconds. This does not verify subsequent refinement commits.
+- `tests/js/checkout-success.test.js` — payment confirmation refresh behaviour.
 
-#### Latest Full Test Results — 2 December 2026
+**Latest recorded JavaScript test run (4 December 2026):** 10 tests passed across 3 suites in 0.474 seconds.
+
+#### Historical Full Test Results — 2 December 2026
 
 | Check | Result |
 | --- | --- |
@@ -2048,7 +2050,7 @@ These changes refine the original wireframe intentions without expanding the man
 | `1f9df29` | Restore checkout details after payment cancellation (BUG03 #58) |
 | `b725dfb` | Refine responsive payment status pages |
 
-The exported local branch `feature/final-refinement` was clean at `b725dfb`; `main` and `origin/main` remained at `d5a488a`. These changes are committed locally, not confirmed merged or deployed. The export does not contain a new consolidated regression result.
+The exported local branch `feature/final-refinement` was clean at `b725dfb`; `main` and `origin/main` remained at `d5a488a`. This export is historical. PR #59 subsequently merged the refinement branch into `main` at `bff3673`. Final production verification remains pending.
 
 ### Resolved Defects Recorded for Traceability
 
@@ -2062,7 +2064,22 @@ BUG01 and BUG02 document previously resolved defects rather than new functionali
 
 ### Verification Status
 
-The latest Python regression run on 3 December 2026, following image, font and S3 caching changes, passed 258 tests and 24 subtests in 9.61 seconds. Django system checks reported no issues. The latest recorded Jest run remains the toast-related run of 3 December 2026 (7 tests across 2 suites). A final consolidated regression run, merge, Heroku deployment and remaining responsive, accessibility, browser and markup verification are still required.
+The final local code quality and regression checks on 4 December 2026 passed on `feature/final-code-quality`.
+
+### Final Code Quality Review — Task 4.6
+
+Python formatting, unused imports, signal registration and relevant docstrings were reviewed. Pycodestyle 2.15.0 and Pyflakes 4.1.0 reported no findings. JSHint reported no findings using the local configuration for browser scripts and shared globals. The payment confirmation refresh script was moved into an external JavaScript file, with three additional Jest tests. No new runtime dependencies were introduced.
+
+| Check | Result |
+| --- | --- |
+| Python (`pytest -q`) | PASS — 258 tests, 24 subtests (9.77 s) |
+| Jest (`npm test`) | PASS — 10 tests, 3 suites (0.474 s) |
+| Pycodestyle / Pyflakes / JSHint | PASS — no findings |
+| Django system checks | PASS — 0 issues |
+| Migration consistency | PASS — no changes detected |
+| Git whitespace / working tree | PASS — clean |
+
+Django's deployment check reported four warnings (W004, W008, W012 and W016), retained for documented future security hardening. Formal rendered HTML/CSS validation and production QA remain pending. The code quality branch still requires integration and deployment. Task 4.7 remains pending; the regression evidence can be reused if application code is unchanged.
 
 ### Static Asset and Performance Optimisation — 3 December 2026
 
