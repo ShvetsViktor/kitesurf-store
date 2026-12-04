@@ -4,6 +4,8 @@
 
 **Live Website:** https://kitesurf-store-0b61f643c595.herokuapp.com/
 
+**Testing Documentation:** [TESTING.md](TESTING.md)
+
 ## Overview
 
 KiteSurf Store is a full-stack e-commerce web application under active development for customers in the United Kingdom who want to browse and purchase kitesurfing equipment online.
