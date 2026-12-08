@@ -486,7 +486,7 @@ The final code-quality review also removed unused imports and a CSS token and co
 - Historical orders retain checkout personal information after account deletion. No automatic retention expiry is implemented.
 - The four original deployment warnings are resolved locally; W005 and W021 remain intentionally. The new security configuration has not yet been verified on Heroku.
 - Static filenames are not content-versioned; browser caching may retain older assets for up to 24 hours.
-- Font licence file is retained; final subset licence/character verification remains pending.
+- Inter font verification (8 December 2026) — PASS. FontTools inspection confirmed a reduction from 343.98 KiB to 186.61 KiB (157.38 KiB; 45.75%), from 2,852 to 790 Unicode characters and from 2,937 to 1,662 glyphs. All selected required characters, including `£`, passed. Both variable axes (weight 100–900 and optical size 14–32) and their defaults were preserved. Copyright and embedded SIL Open Font License 1.1 metadata were retained. The accompanying licence permits modification and redistribution and does not specify a Reserved Font Name. CSS retains `font-display: swap` and weight 100–900. Character verification was limited to the selected character set.
 - Price sorting, related products and Google sign-in are deferred enhancements, not failed in-scope tests.
 - No exhaustive coverage, load testing, penetration testing or accessibility compliance claim is made.
 
@@ -511,7 +511,8 @@ The following items remain open under FINAL01 #52. Existing development evidence
 - [ ] W3C rendered HTML and CSS validation.
 - [x] Representative production Lighthouse mobile and desktop audits (12 reports).
 - [ ] Review detailed accessibility findings and SEO/noindex configuration as appropriate.
-- [ ] Representative S3 cache headers and final font verification.
+- [x] Inter font licence, selected required characters, variable font axes and metadata verification.
+- [ ] Representative S3 cache headers verification in the final production environment.
 - [ ] Redact personal details in profile and checkout screenshots before publication; complete remaining evidence and QA01 closure.
 
 **Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The new security configuration remains pending production deployment and verification. Targeted P5.2 link and resource verification on 8 December 2026 passed all 85 checks. Historical feature-level manual and deployment verification is consolidated above. Final production QA and formal validation remain outstanding; this document will be extended with actual results when those checks are performed.

@@ -2244,6 +2244,22 @@ Pillow was used for offline image optimisation. FontTools 4.69.1 and Brotli 1.2.
 | Boards category | 34.5 KiB | 11.9 KiB (small variant) |
 | Kites category | 25.6 KiB | 8.7 KiB (small variant) |
 
+#### Inter Font Verification — 8 December 2026
+
+The tracked font assets are `static/fonts/InterVariable.woff2` and `static/fonts/LICENSE.txt`. The original and optimised fonts were inspected using FontTools on 8 December 2026.
+
+| Metric | Original | Optimised |
+| --- | ---: | ---: |
+| File size | 343.98 KiB | 186.61 KiB |
+| Unicode characters | 2,852 | 790 |
+| Glyphs | 2,937 | 1,662 |
+| Weight axis (wght) | 100–900 | 100–900 |
+| Optical size axis (opsz) | 14–32 | 14–32 |
+
+The file size reduction was 157.38 KiB (45.75%). All selected required characters passed verification, including the English alphabet, digits, common punctuation and currency symbols such as £. Both variable font axes and their default values were preserved. The original copyright notice and embedded SIL Open Font License 1.1 metadata were retained. The accompanying licence permits modification and redistribution and does not specify a Reserved Font Name. The CSS retains the variable weight range of 100–900 and `font-display: swap`.
+
+The Lighthouse improvement reflects the combined asset optimisations, not the font change alone. Character verification was limited to the selected character set and does not establish complete multilingual coverage.
+
 Chrome DevTools Network inspection confirmed successful delivery of the optimised assets from S3. The observed desktop network run recorded 15 requests and approximately 429 kB transferred.
 
 #### Lighthouse Results — 3 December 2026
