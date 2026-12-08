@@ -460,6 +460,12 @@ S3 static cache policy `public, max-age=86400` was confirmed in Django storage c
 
 FEAT03 logs contained four successful webhook HTTP 200 responses and no HTTP 500 responses. Two logout requests returned HTTP 403; repeat logout verification passed, but the original cause was not established. Historical `/favicon.ico` HTTP 404 responses preceded the favicon refinement.
 
+### AWS environment configuration — 8 December 2026
+
+The S3 bucket name and region were moved from hardcoded settings to required environment variables when AWS storage is enabled. Local Django settings resolved the expected bucket, region, static URL and media URL. Both variables were confirmed on Heroku; adding them created configuration-only release `v43`.
+
+The existing Python regression suite passed (258 tests and 24 subtests in 9.53 seconds), Django reported no system check issues and no migration changes were detected. No additional tests were introduced. Deployment and production verification of the updated source configuration remain pending.
+
 ## Defects and regression testing
 
 | Issue | Defect | Resolution / evidence |
@@ -496,6 +502,7 @@ The following items remain open under FINAL01 #52. Existing development evidence
 - [ ] Merge and deploy security changes; verify the new release and commit, DEBUG, deployment checks, HTTPS redirection, HSTS and secure cookies.
 - [x] Review Git history for exposed credentials and record actual findings (206 commits scanned; no leaks detected).
 - [x] Complete targeted P5.2 link and resource verification (85 checks passed).
+- [x] Document the P5.6 Heroku deployment procedure, including Neon, migrations, S3, Stripe and SMTP. Fresh deployment of the guide has not been independently verified.
 - [ ] Verify delivery of the external checkout-success script and pending-page refresh in a browser after extraction.
 - [ ] Final production functional checks where evidence gaps remain, including refinement behaviour and US17.
 - [ ] Production responsive checks across relevant pages and viewport sizes.

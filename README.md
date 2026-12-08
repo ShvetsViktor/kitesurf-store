@@ -1254,6 +1254,8 @@ When `USE_AWS` is enabled, Django's `STORAGES` setting routes collected static f
 
 Product image uploads and retrieval have been manually verified through Django Admin.
 
+As of 8 December 2026, `AWS_STORAGE_BUCKET_NAME` and `AWS_S3_REGION_NAME` are required environment variables when `USE_AWS` is present. The existing bucket and region are `kitesurf-store` and `eu-west-2`. The S3 domain and asset URLs are derived from the configured bucket. The new settings passed local verification; deployment of the updated code remains pending.
+
 #### Static Asset Browser Caching — 3 December 2026
 
 The `staticfiles` backend in `config/settings.py` now sets `object_parameters` to `{'CacheControl': 'public, max-age=86400'}`. This enables browser caching of static assets for 24 hours without applying the setting to the media backend.
@@ -1325,6 +1327,109 @@ The catalogue was manually verified on Heroku on 12 November 2026. Product listi
 
 Individual product detail pages were implemented and deployed during PLAN08. The session-based shopping bag, Header integration and responsive styling were completed in Issue #44, merged through PR #45 and verified on Heroku on 23 November 2026. Customer accounts were subsequently completed in FEAT02. FEAT03 checkout, Stripe payment processing, transactional stock management and order confirmation emails were implemented, tested and verified on Heroku on 1 December 2026.
 
+#### Heroku Deployment Guide
+
+The following procedure describes a fresh deployment using the current source configuration. Use your own service accounts, credentials and resource names. The existing deployment uses the `heroku-24` stack, the classic `heroku/python` buildpack and one Eco web dyno. Python 3.12 is selected by `.python-version`; dependencies are pinned in `requirements.txt`. The `Procfile` starts `gunicorn config.wsgi:application`.
+
+**1. Prepare the repository and Heroku application**
+
+Install Git and the Heroku CLI, and create accounts for Heroku, Neon, AWS, Stripe and the SMTP provider. Clone the repository and create a new Heroku application:
+
+```bash
+git clone https://github.com/ShvetsViktor/kitesurf-store.git
+cd kitesurf-store
+heroku login
+heroku create YOUR_APP_NAME --stack heroku-24
+heroku buildpacks:set heroku/python --app YOUR_APP_NAME
+```
+
+Replace `YOUR_APP_NAME` throughout with your unique application name. The existing `ALLOWED_HOSTS` permits Heroku subdomains; review this setting if using a custom domain.
+
+**2. Prepare Neon PostgreSQL**
+
+Create a Neon project and database, obtain its PostgreSQL connection string with SSL enabled, and use it as `DATABASE_URL`. Use a separate database for an independent deployment. See [Database Configuration](#database-configuration).
+
+**3. Prepare AWS S3**
+
+Create a uniquely named S3 bucket in your chosen region and a dedicated IAM identity with only the permissions needed to list the bucket and read, upload and manage application objects. Configure bucket ownership, permissions and CORS for the required asset delivery. Permit public read access only to intended public static and product media objects; do not permit public writes or expose customer data. Configure CORS for the deployed origin where required, including cross-origin font delivery. See [AWS S3 Configuration](#aws-s3-configuration).
+
+**4. Configure Heroku environment variables**
+
+In the Heroku Dashboard, open the application Settings and configure the following Config Vars before the first build. Values below are examples or descriptions, not actual credentials.
+
+| Variable | Value / purpose |
+| --- | --- |
+| `SECRET_KEY` | Unique, securely generated Django secret key |
+| `DATABASE_URL` | Neon PostgreSQL connection string with SSL enabled |
+| `USE_AWS` | `True` (presence enables S3) |
+| `AWS_STORAGE_BUCKET_NAME` | Your S3 bucket name |
+| `AWS_S3_REGION_NAME` | Your bucket region, e.g. `eu-west-2` |
+| `AWS_ACCESS_KEY_ID` | Dedicated IAM access key ID |
+| `AWS_SECRET_ACCESS_KEY` | Dedicated IAM secret access key |
+| `STRIPE_SECRET_KEY` | Stripe Test Mode secret key |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for the deployed webhook endpoint |
+| `EMAIL_BACKEND` | `django.core.mail.backends.smtp.EmailBackend` |
+| `EMAIL_HOST` | `smtp.gmail.com` |
+| `EMAIL_PORT` | `587` |
+| `EMAIL_USE_TLS` | `True` |
+| `EMAIL_HOST_USER` | SMTP account email address |
+| `EMAIL_HOST_PASSWORD` | Google App Password |
+| `DEFAULT_FROM_EMAIL` | `KiteSurf Store <your-email-address>` |
+
+Do not define `DEVELOPMENT` on Heroku. To disable S3 in a local environment, remove `USE_AWS` rather than setting it to `False`. Never commit credentials or publish Config Var values. See [Environment Variables and Security](#environment-variables-and-security).
+
+**5. Configure Stripe and SMTP**
+
+In Stripe Test Mode, create a webhook endpoint using the new application's HTTPS URL followed by `/checkout/webhook/`. Subscribe to `checkout.session.completed` and store the endpoint's signing secret in `STRIPE_WEBHOOK_SECRET`. The local Stripe CLI signing secret is not interchangeable with the deployed endpoint secret. Use only simulated payments. See [Stripe Configuration](#stripe-configuration).
+
+Configure Gmail SMTP using an account with two-step verification and a Google App Password, as described in [Email Configuration](#email-configuration).
+
+**6. Deploy the application**
+
+Deploy the intended `main` revision using the Heroku Git remote created above:
+
+```bash
+git checkout main
+git push heroku main
+```
+
+The Python buildpack installs the pinned dependencies and normally runs Django `collectstatic` during the build. With S3 enabled, static files are collected into the configured bucket. Review the build output for errors and confirm that the web dyno starts. Alternatively, the Heroku Deploy tab can be connected to the GitHub repository and used to deploy `main`.
+
+**7. Apply migrations and initialise the catalogue**
+
+The current `Procfile` has no release-phase migration command. Run migrations manually after the initial deployment and after subsequent deployments that introduce migrations:
+
+```bash
+heroku run --app YOUR_APP_NAME -- python manage.py migrate
+heroku run --app YOUR_APP_NAME -- python manage.py createsuperuser
+```
+
+Create the superuser only when needed. Sign in to `/admin/` over HTTPS and populate categories, products, stock and product images. A new database and bucket do not automatically contain the existing demonstration catalogue.
+
+**8. Verify static and media storage**
+
+Confirm that the build collected static assets into `static/` and that uploaded product images are stored under `media/products/`. If static collection needs to be run manually, use:
+
+```bash
+heroku run --app YOUR_APP_NAME -- python manage.py collectstatic --noinput
+```
+
+Check representative storefront and admin assets and product images in the browser. The configured static cache policy is 24 hours; unchanged existing objects may retain their previous metadata.
+
+**9. Post-deployment verification**
+
+```bash
+heroku releases --app YOUR_APP_NAME
+heroku ps --app YOUR_APP_NAME
+heroku run --app YOUR_APP_NAME -- python manage.py check --deploy
+heroku run --app YOUR_APP_NAME -- python manage.py showmigrations
+heroku run --app YOUR_APP_NAME -- python manage.py shell -c "from django.conf import settings; print('DEBUG:', settings.DEBUG)"
+```
+
+Record the deployed release and matching Git commit. Confirm `DEBUG=False`, applied migrations, HTTPS redirection, HSTS and secure cookie attributes. Review any deployment warnings against the documented security policy. Verify storefront navigation, catalogue and bag, authentication and email delivery, and Stripe test payment success, decline and cancellation. Confirm successful webhook delivery and paid-order processing without real payments. Record actual results in [TESTING.md](TESTING.md).
+
+This guide is based on the existing deployment configuration; a separate fresh deployment using these instructions has not been performed.
+
 #### Production Release Verification
 
 Heroku release `v42`, deployed on 4 December 2026 at 00:51 UTC, was verified against the corresponding Git commit on the `main` branch following the merge of PR #60.
@@ -1332,6 +1437,8 @@ Heroku release `v42`, deployed on 4 December 2026 at 00:51 UTC, was verified aga
 The deployed commit `962c7670` matched the verified repository commit, and the local working tree was clean.
 
 Detailed release verification evidence is documented in [TESTING.md](TESTING.md#production-release-verification).
+
+On 8 December 2026, adding the two AWS configuration variables created Heroku release `v43` and restarted the application. This was a configuration-only release, not a deployment of the updated source code.
 
 #### Customer Order History Deployment — 2 December 2026
 
