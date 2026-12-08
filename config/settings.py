@@ -39,6 +39,17 @@ ALLOWED_HOSTS = [
 ]
 
 
+# Production security
+if not DEBUG and not (
+    'test' in sys.argv or 'pytest' in Path(sys.argv[0]).name
+):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
+
+
 # Application definition
 
 INSTALLED_APPS = [

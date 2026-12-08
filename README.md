@@ -1210,7 +1210,25 @@ The following files and directories are excluded from version control:
 
 Django's development mode is controlled by the `DEVELOPMENT` environment variable.
 
-The production environment does not define this variable, keeping Django debug mode disabled.
+The production environment does not define this variable, keeping Django debug mode disabled. Heroku release `v42` was checked on 8 December 2026 and returned `DEBUG: False`.
+
+#### Production Security Hardening — 8 December 2026
+
+As part of FINAL01 #52, Task 4.7 and assessment criterion P5.3, the following settings were added to `config/settings.py`:
+
+| Setting | Value | Purpose |
+| --- | --- | --- |
+| `SECURE_PROXY_SSL_HEADER` | `('HTTP_X_FORWARDED_PROTO', 'https')` | Recognise HTTPS forwarded by the Heroku reverse proxy |
+| `SECURE_SSL_REDIRECT` | `True` | Redirect insecure HTTP requests to HTTPS |
+| `SESSION_COOKIE_SECURE` | `True` | Restrict session cookies to HTTPS |
+| `CSRF_COOKIE_SECURE` | `True` | Restrict CSRF cookies to HTTPS |
+| `SECURE_HSTS_SECONDS` | `3600` | Apply an initial one-hour HSTS policy |
+
+These settings are enabled when `DEBUG` is false and the command is not detected as `manage.py test` or `pytest` by the existing command-line test detection pattern. Local development with `DEVELOPMENT=1` and the standard automated test commands retain their existing behaviour.
+
+The proxy setting assumes that the trusted Heroku router controls the forwarded protocol header. Actual HTTPS detection and redirect behaviour must be verified after deployment. HSTS subdomain enforcement and browser preload are intentionally not enabled; the application does not require either policy. The corresponding Django warnings W005 and W021 remain visible and are not silenced.
+
+The four original deployment warnings (W004, W008, W012 and W016) were eliminated in the local production-configuration check. The existing Python and JavaScript regression suites passed. Deployment of these changes, production HTTPS and cookie verification, and historical Git credential review remain pending. See [TESTING.md](TESTING.md#django-deployment-check) for the recorded evidence.
 
 ### AWS S3 Configuration
 
@@ -1304,6 +1322,14 @@ The customer-facing product catalogue, including product search and category fil
 The catalogue was manually verified on Heroku on 12 November 2026. Product listings, images, fallback images, stock availability, search, category filtering and combined filtering work as expected.
 
 Individual product detail pages were implemented and deployed during PLAN08. The session-based shopping bag, Header integration and responsive styling were completed in Issue #44, merged through PR #45 and verified on Heroku on 23 November 2026. Customer accounts were subsequently completed in FEAT02. FEAT03 checkout, Stripe payment processing, transactional stock management and order confirmation emails were implemented, tested and verified on Heroku on 1 December 2026.
+
+#### Production Release Verification
+
+Heroku release `v42`, deployed on 4 December 2026 at 00:51 UTC, was verified against the corresponding Git commit on the `main` branch following the merge of PR #60.
+
+The deployed commit `962c7670` matched the verified repository commit, and the local working tree was clean.
+
+Detailed release verification evidence is documented in [TESTING.md](TESTING.md#production-release-verification).
 
 #### Customer Order History Deployment — 2 December 2026
 
@@ -2081,7 +2107,7 @@ Python formatting, unused imports, signal registration and relevant docstrings w
 | Migration consistency | PASS — no changes detected |
 | Git whitespace / working tree | PASS — clean |
 
-Django's deployment check reported four warnings (W004, W008, W012 and W016), retained for documented future security hardening. Formal rendered HTML/CSS validation and production QA remain pending. The code quality branch still requires integration and deployment. Task 4.7 remains pending; the regression evidence can be reused if application code is unchanged.
+The initial Django deployment check reported four warnings (W004, W008, W012 and W016). These were subsequently resolved locally on 8 December 2026 through the production security configuration described above; production verification remains pending. Formal rendered HTML/CSS validation and production QA remain pending. The final code-quality changes were merged via PR #60 and deployed to Heroku release `v42` on 4 December 2026. Task 4.7 is in progress. A subsequent regression run covering the security configuration passed on 8 December 2026; see [TESTING.md](TESTING.md#production-security-regression--8-december-2026).
 
 ### Static Asset and Performance Optimisation — 3 December 2026
 

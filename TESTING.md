@@ -242,7 +242,7 @@ The code review inspected CSRF protection, POST-only mutations, authentication d
 
 ### Django deployment check
 
-The Django deployment security check reported four warnings:
+The initial Django deployment security check on Heroku release `v42` reported four warnings. A separate production settings check returned `DEBUG: False`.
 
 | Warning | Outstanding hardening |
 | --- | --- |
@@ -251,7 +251,48 @@ The Django deployment security check reported four warnings:
 | W012 | Secure session cookie flag |
 | W016 | Secure CSRF cookie flag |
 
-These were retained as documented limitations rather than treated as passed security checks. Actual production HTTPS behaviour and DEBUG configuration remain subject to final verification.
+These findings are retained as historical evidence of the initial production configuration.
+
+#### Production security regression — 8 December 2026
+
+Related Issue: FINAL01 #52, Task 4.7; assessment criterion P5.3.
+
+The `feature/production-security` changes configure Heroku proxy HTTPS detection, HTTPS redirection, secure session and CSRF cookies, and a one-hour HSTS policy. The settings are conditional on non-debug operation outside the detected standard test commands.
+
+The following commands were executed locally:
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+pytest
+npm test
+DEVELOPMENT=0 python manage.py check --deploy
+git diff --check
+```
+
+| Check | Actual result |
+| --- | --- |
+| Python automated tests | PASS — 258 tests (9.66 s) |
+| JavaScript automated tests | PASS — 10 tests, 3 suites (0.547 s) |
+| Django system checks | PASS — 0 issues |
+| Migration consistency | PASS — no changes detected |
+| Git whitespace validation | PASS — before this documentation update |
+| Local production deployment check | Four original warnings resolved; two remaining warnings, none silenced |
+
+The latest pytest output did not separately report a subtest count. The previously recorded 24 subtests remain historical evidence.
+
+| Warning | Local production-configuration result |
+| --- | --- |
+| W004 — HSTS | Resolved |
+| W008 — SSL redirect | Resolved |
+| W012 — Secure session cookie | Resolved |
+| W016 — Secure CSRF cookie | Resolved |
+| W005 — HSTS include subdomains | Remains — intentionally not enabled |
+| W021 — HSTS preload | Remains — intentionally not enabled |
+
+Subdomain enforcement and browser preload are outside the current HSTS policy. No warnings were silenced. The local deployment check does not verify actual HTTPS responses, proxy behaviour or cookie attributes on Heroku.
+
+**Production verification pending:** merge and deploy the security changes, confirm the release and Git commit, repeat the deployment and DEBUG checks, verify HTTP-to-HTTPS redirection and HSTS headers, inspect session and CSRF cookie attributes, perform targeted authentication and checkout checks, and review Git history for exposed credentials. No production PASS is claimed for the new configuration.
 
 ## Code validation
 
@@ -365,7 +406,26 @@ All 12 evidence images use optimised WebP format with original dimensions retain
 | 1 Dec | Checkout, Stripe and SMTP deployed and verified, PR #50 |
 | 2 Dec | Order history deployed and verified |
 | 3 Dec | Final refinement merged via PR #59, `bff3673`; final production verification pending |
-| 4 Dec | Code-quality branch local regression passed; integration/deployment pending |
+| 4 Dec | Final code-quality changes merged via PR #60 and successfully deployed to Heroku release v42 (`962c7670`); release and Git commit match verified |
+
+### Production Release Verification
+
+The production Heroku release was verified against the local Git repository on 4 December 2026.
+
+| Item | Result |
+| --- | --- |
+| Heroku application | `kitesurf-store` |
+| Heroku release | `v42` |
+| Deployment date | 4 December 2026, 00:51 UTC |
+| Git branch | `main` |
+| Git commit SHA | `962c767078f5068a715417961a3177902216dd31` |
+| Deployed commit | `962c7670` |
+| Working tree | Clean |
+| Release and Git commit match | **PASS** |
+
+The verification confirmed that Heroku release `v42` corresponds to the verified commit on the `main` branch following the merge of PR #60.
+
+Final code-quality changes were successfully deployed to production.
 
 S3 static cache policy `public, max-age=86400` was confirmed in Django storage configuration. The cache policy was applied to existing static assets. The logo subsequently returned HTTP 200 with the expected cache header, content type and length. Other representative asset headers and the new checkout-success script delivery remain to be confirmed. The media prefix was not targeted. No comprehensive S3 cleanup was performed.
 
@@ -389,7 +449,7 @@ The final code-quality review also removed unused imports and a CSS token and co
 - Pending orders do not reserve stock before payment. Insufficient stock after payment requires handling; automatic refunds are not established by the recorded tests.
 - Abandoned sessions are not automatically expired in the local database through webhook events. Session reuse is not comprehensive protection against simultaneous submissions. Dedicated checkout rate limiting and asynchronous payment methods are outside scope.
 - Historical orders retain checkout personal information after account deletion. No automatic retention expiry is implemented.
-- Four Django deployment security warnings remain, as documented above.
+- The four original deployment warnings are resolved locally; W005 and W021 remain intentionally. The new security configuration has not yet been verified on Heroku.
 - Static filenames are not content-versioned; browser caching may retain older assets for up to 24 hours.
 - Font licence file is retained; final subset licence/character verification remains pending.
 - Price sorting, related products and Google sign-in are deferred enhancements, not failed in-scope tests.
@@ -399,8 +459,14 @@ The final code-quality review also removed unused imports and a CSS token and co
 
 The following items remain open under FINAL01 #52. Existing development evidence should be reused rather than repeating tests unnecessarily.
 
-- [ ] Task 4.7 mandatory requirements review and integration/deployment of final code-quality changes.
-- [ ] Confirm production HTTPS, DEBUG configuration and delivery of the external checkout-success script; verify pending-page refresh in a browser after extraction.
+- [ ] Task 4.7 mandatory requirements review.
+- [x] Integration and production deployment of final code-quality changes via PR #60.
+- [x] Production release verification: Heroku v42 matches Git commit `962c7670` on the `main` branch.
+- [x] Confirm `DEBUG=False` on Heroku release v42 before security hardening.
+- [x] Complete local production security configuration and regression checks (258 Python tests and 10 JavaScript tests).
+- [ ] Merge and deploy security changes; verify the new release and commit, DEBUG, deployment checks, HTTPS redirection, HSTS and secure cookies.
+- [ ] Review Git history for exposed credentials and record actual findings.
+- [ ] Verify delivery of the external checkout-success script and pending-page refresh in a browser after extraction.
 - [ ] Final production functional checks where evidence gaps remain, including refinement behaviour and US17.
 - [ ] Production responsive checks across relevant pages and viewport sizes.
 - [ ] Cross-browser verification in Chrome, Safari and Firefox.
@@ -411,4 +477,4 @@ The following items remain open under FINAL01 #52. Existing development evidence
 - [ ] Representative S3 cache headers and final font verification.
 - [ ] Redact personal details in profile and checkout screenshots before publication; complete remaining evidence and QA01 closure.
 
-**Current conclusion:** All recorded final local automated regression and source-quality checks passed on 4 December 2026. Historical feature-level manual and deployment verification is consolidated above. Final production QA and formal validation remain outstanding; this document will be extended with actual results when those checks are performed.
+**Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The new security configuration remains pending production deployment and verification. Historical feature-level manual and deployment verification is consolidated above. Final production QA and formal validation remain outstanding; this document will be extended with actual results when those checks are performed.
