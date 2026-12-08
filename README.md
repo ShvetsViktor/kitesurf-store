@@ -1201,7 +1201,7 @@ Sensitive settings are managed through environment variables.
 
 The following files and directories are excluded from version control:
 
-- `.env` and other local environment files
+- `.env`, `env.py` and other local environment files
 - `.venv/`
 - `__pycache__/`
 - Local SQLite database files
@@ -1228,7 +1228,9 @@ These settings are enabled when `DEBUG` is false and the command is not detected
 
 The proxy setting assumes that the trusted Heroku router controls the forwarded protocol header. Actual HTTPS detection and redirect behaviour must be verified after deployment. HSTS subdomain enforcement and browser preload are intentionally not enabled; the application does not require either policy. The corresponding Django warnings W005 and W021 remain visible and are not silenced.
 
-The four original deployment warnings (W004, W008, W012 and W016) were eliminated in the local production-configuration check. The existing Python and JavaScript regression suites passed. Deployment of these changes, production HTTPS and cookie verification, and historical Git credential review remain pending. See [TESTING.md](TESTING.md#django-deployment-check) for the recorded evidence.
+The four original deployment warnings (W004, W008, W012 and W016) were eliminated in the local production-configuration check. The existing Python and JavaScript regression suites passed. Deployment of these changes and production HTTPS and cookie verification remain pending. See [TESTING.md](TESTING.md#django-deployment-check) for the recorded evidence.
+
+The Git credential review on 8 December 2026 confirmed the exclusion of `.env`, `env.py` and `.venv/`. No matching confidential filenames or exposed credentials were detected in the reviewed Git history (206 commits scanned). See [TESTING.md](TESTING.md#git-credential-review--8-december-2026) for the scope and results.
 
 ### AWS S3 Configuration
 

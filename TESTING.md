@@ -1,7 +1,7 @@
 # KiteSurf Store — Testing Documentation
 
 **Status:** Development testing consolidated; final production QA and validation pending.  
-**Last updated:** 4 December 2026  
+**Last updated:** 8 December 2026\
 **Project:** Code Institute — Unit 4 Full Stack Frameworks with Django  
 **Live website:** https://kitesurf-store-0b61f643c595.herokuapp.com/  
 **Project documentation:** [README.md](README.md)  
@@ -236,9 +236,20 @@ Stripe Test Mode is used throughout. No real payments or fulfilment are performe
 | Anonymous/customer ownership restrictions | Account and order tests, production order access checks |
 | Guest order privacy | Automated and local manual evidence |
 | Account deletion and retained orders | Existing account tests and acceptance review |
-| Secrets in currently tracked environment/database files | No matching tracked files found |
+| Confidential files and exposed credentials | See Git credential review below |
 
-The code review inspected CSRF protection, POST-only mutations, authentication decorators, ownership-scoped queries, Stripe signature verification and transaction handling. This is not a penetration test or a historical Git secret scan.
+The code review inspected CSRF protection, POST-only mutations, authentication decorators, ownership-scoped queries, Stripe signature verification and transaction handling. This is not a penetration test.
+
+### Git credential review — 8 December 2026
+
+| Check | Result |
+| --- | --- |
+| Tracked files checked against confidential filename patterns | PASS — no matches |
+| `.gitignore` rules for `.env`, `env.py` and `.venv/` | PASS |
+| Historical filenames across available local Git references | PASS — no matches |
+| Credential scan of available Git history | PASS — 206 commits scanned; no leaks detected |
+
+The review covered available local Git history, including remote-tracking references. No exposed credentials were detected within the scanned scope; this does not guarantee the absence of all secrets.
 
 ### Django deployment check
 
@@ -292,7 +303,7 @@ The latest pytest output did not separately report a subtest count. The previous
 
 Subdomain enforcement and browser preload are outside the current HSTS policy. No warnings were silenced. The local deployment check does not verify actual HTTPS responses, proxy behaviour or cookie attributes on Heroku.
 
-**Production verification pending:** merge and deploy the security changes, confirm the release and Git commit, repeat the deployment and DEBUG checks, verify HTTP-to-HTTPS redirection and HSTS headers, inspect session and CSRF cookie attributes, perform targeted authentication and checkout checks, and review Git history for exposed credentials. No production PASS is claimed for the new configuration.
+**Production verification pending:** merge and deploy the security changes, confirm the release and Git commit, repeat the deployment and DEBUG checks, verify HTTP-to-HTTPS redirection and HSTS headers, inspect session and CSRF cookie attributes, and perform targeted authentication and checkout checks. No production PASS is claimed for the new configuration.
 
 ## Code validation
 
@@ -465,7 +476,7 @@ The following items remain open under FINAL01 #52. Existing development evidence
 - [x] Confirm `DEBUG=False` on Heroku release v42 before security hardening.
 - [x] Complete local production security configuration and regression checks (258 Python tests and 10 JavaScript tests).
 - [ ] Merge and deploy security changes; verify the new release and commit, DEBUG, deployment checks, HTTPS redirection, HSTS and secure cookies.
-- [ ] Review Git history for exposed credentials and record actual findings.
+- [x] Review Git history for exposed credentials and record actual findings (206 commits scanned; no leaks detected).
 - [ ] Verify delivery of the external checkout-success script and pending-page refresh in a browser after extraction.
 - [ ] Final production functional checks where evidence gaps remain, including refinement behaviour and US17.
 - [ ] Production responsive checks across relevant pages and viewport sizes.
