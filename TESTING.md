@@ -486,7 +486,7 @@ The final code-quality review also removed unused imports and a CSS token and co
 - Historical orders retain checkout personal information after account deletion. No automatic retention expiry is implemented.
 - The four original deployment warnings are resolved locally; W005 and W021 remain intentionally. The new security configuration has not yet been verified on Heroku.
 - Static filenames are not content-versioned; browser caching may retain older assets for up to 24 hours.
-- Font licence file is retained; final subset licence/character verification remains pending.
+- Inter font review (8 December 2026): tracked WOFF2 and licence files confirmed; CSS variable weight range 100–900 and `font-display: swap` retained. Recorded size reduction: approximately 45.6% (344 KiB to 187 KiB). Final licence terms, reserved font name applicability and required character coverage, including `£`, remain pending.
 - Price sorting, related products and Google sign-in are deferred enhancements, not failed in-scope tests.
 - No exhaustive coverage, load testing, penetration testing or accessibility compliance claim is made.
 
