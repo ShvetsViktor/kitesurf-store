@@ -346,6 +346,24 @@ Formal W3C Nu HTML Checker and W3C CSS Validator results are **pending**, not PA
 
 Tracked files and resource references were reviewed. README illustrations, wireframes, ERD, responsive hero variants, fallback image and manifest icons have recorded references. Empty standard Django modules were retained. No obvious temporary development files were identified in Git. The S3 bucket was not comprehensively audited for obsolete objects.
 
+### Link and Resource Verification — 8 December 2026
+
+Related Issue: FINAL01 #52, Task 4.7; assessment criterion P5.2.
+
+| Check | Checked | Result |
+| --- | ---: | --- |
+| Local documentation file references | 24 | PASS — all exist |
+| Markdown anchors | 30 | PASS — all matched |
+| External documentation URLs | 7 | PASS — HTTP 200 |
+| Named Django URL routes | 17 | PASS — all resolved |
+| Static resources referenced by template links | 6 | PASS — all found locally |
+| Bootstrap CSS CDN | 1 | PASS — HTTP 200 |
+| **Total** | **85** | **PASS — no failures** |
+
+The review used targeted documentation reference checks, an inventory of double-quoted `href` attributes in tracked HTML templates, Django URL reversal with representative arguments, static file finders and HTTP requests. Markdown anchor matching used simplified heading rules. External URL checks excluded fenced code examples. No obvious broken or empty links were identified in the reviewed template inventory.
+
+No application code changes or additional automated tests were required. URL reversal does not establish page accessibility or correct navigation for every customer state; local static file discovery does not establish S3 delivery. Final production navigation and representative asset delivery checks remain pending.
+
 ## Responsive design and accessibility
 
 The original desktop, tablet and mobile wireframes were compared with the implemented home, catalogue, PDP, bag, checkout, payment status pages, profile and shared navigation/footer. The profile and shared navigation/footer visual review explicitly included desktop, 768px tablet and 440px mobile. Final design decisions are recorded in README.md and FINAL01 #52.
@@ -477,6 +495,7 @@ The following items remain open under FINAL01 #52. Existing development evidence
 - [x] Complete local production security configuration and regression checks (258 Python tests and 10 JavaScript tests).
 - [ ] Merge and deploy security changes; verify the new release and commit, DEBUG, deployment checks, HTTPS redirection, HSTS and secure cookies.
 - [x] Review Git history for exposed credentials and record actual findings (206 commits scanned; no leaks detected).
+- [x] Complete targeted P5.2 link and resource verification (85 checks passed).
 - [ ] Verify delivery of the external checkout-success script and pending-page refresh in a browser after extraction.
 - [ ] Final production functional checks where evidence gaps remain, including refinement behaviour and US17.
 - [ ] Production responsive checks across relevant pages and viewport sizes.
@@ -488,4 +507,4 @@ The following items remain open under FINAL01 #52. Existing development evidence
 - [ ] Representative S3 cache headers and final font verification.
 - [ ] Redact personal details in profile and checkout screenshots before publication; complete remaining evidence and QA01 closure.
 
-**Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The new security configuration remains pending production deployment and verification. Historical feature-level manual and deployment verification is consolidated above. Final production QA and formal validation remain outstanding; this document will be extended with actual results when those checks are performed.
+**Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The new security configuration remains pending production deployment and verification. Targeted P5.2 link and resource verification on 8 December 2026 passed all 85 checks. Historical feature-level manual and deployment verification is consolidated above. Final production QA and formal validation remain outstanding; this document will be extended with actual results when those checks are performed.

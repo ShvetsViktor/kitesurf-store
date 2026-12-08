@@ -2111,6 +2111,10 @@ Python formatting, unused imports, signal registration and relevant docstrings w
 
 The initial Django deployment check reported four warnings (W004, W008, W012 and W016). These were subsequently resolved locally on 8 December 2026 through the production security configuration described above; production verification remains pending. Formal rendered HTML/CSS validation and production QA remain pending. The final code-quality changes were merged via PR #60 and deployed to Heroku release `v42` on 4 December 2026. Task 4.7 is in progress. A subsequent regression run covering the security configuration passed on 8 December 2026; see [TESTING.md](TESTING.md#production-security-regression--8-december-2026).
 
+### Link and Resource Verification — Task 4.7
+
+On 8 December 2026, targeted P5.2 verification passed all 85 checks: 24 local documentation file references, 30 Markdown anchors, seven external documentation URLs, 17 named Django routes, six local static resources and the Bootstrap CSS CDN. No application code changes were required. Existing Task 4.6 code-quality evidence was reused. Final production navigation and asset delivery checks remain pending. See [TESTING.md](TESTING.md#link-and-resource-verification--8-december-2026) for the scope and results.
+
 ### Static Asset and Performance Optimisation — 3 December 2026
 
 The homepage and shared static assets were refined following a local mobile Lighthouse performance score of 80. The changes preserve the existing design and functionality while reducing unnecessary downloads.
