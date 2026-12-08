@@ -366,7 +366,7 @@ No application code changes or additional automated tests were required. URL rev
 
 ## Responsive design and accessibility
 
-The original desktop, tablet and mobile wireframes were compared with the implemented home, catalogue, PDP, bag, checkout, payment status pages, profile and shared navigation/footer. The profile and shared navigation/footer visual review explicitly included desktop, 768px tablet and 440px mobile. Final design decisions are recorded in README.md and FINAL01 #52.
+The original desktop, tablet and mobile wireframes were compared with the implemented home, catalogue, PDP, bag, checkout, payment status pages, profile and shared navigation/footer. The profile and shared navigation/footer visual review explicitly included desktop, 768px tablet and 440px mobile. Task 4.5 visual wireframe comparison is complete, with all nine reviewed pages or components recorded as PASS. Significant design differences and their rationale are documented in [README.md](README.md#final-wireframe-review-summary). These results do not close US17 or establish final production responsive or accessibility compliance.
 
 Catalogue accessibility review confirmed associated search/category labels, alternative text and semantic structure by inspection. Targeted gallery keyboard interaction, visible focus styling, accessible notification controls and form error associations were reviewed during refinement. Lighthouse accessibility scores are recorded below. Comprehensive keyboard navigation, WAVE, cross-browser and production responsive testing are pending.
 

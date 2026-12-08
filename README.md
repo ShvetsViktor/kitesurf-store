@@ -2173,7 +2173,7 @@ US17 (#17), QA01 (#29) and FINAL01 (#52) remain in scope. US22, US23 and US29 re
 - Checkout separates contact details and delivery address into numbered sections, with responsive fields, inline errors and an order summary displaying subtotal, free UK delivery and total. The payment button submits the existing checkout form from the summary, with a return link to the Shopping Bag. The summary is sticky on large screens.
 - Confirmed, pending and cancelled payment pages use consistent responsive cards and status indicators. Confirmed payments show the order reference and appropriate navigation, including Order History for authenticated customers. Existing bounded pending-payment refresh behaviour is retained.
 
-These changes refine the original wireframe intentions without expanding the mandatory feature scope. Final comparison of the remaining wireframes and production quality assurance are still tracked under FINAL01.
+These changes refine the original wireframe intentions without expanding the mandatory feature scope. The final wireframe comparison is complete; production quality assurance remains tracked under FINAL01.
 
 ### Latest Refinement Changes — 3 December 2026
 
@@ -2306,11 +2306,25 @@ The final implementation provides:
 | Header and Navigation | PASS |
 | Footer | PASS |
 
+#### Significant Design Differences
+
+| Page or component | Implemented refinement and rationale |
+| --- | --- |
+| Home Page | Responsive category cards provide direct access to filtered catalogue results, retaining the original category navigation intention. |
+| Product Catalogue | Vertical mobile cards were retained instead of the initially considered horizontal layout; consistent image containers preserve product proportions. |
+| Product Detail Page | Selectable thumbnails update the main image without reloading the page; stable image containers prevent layout shifts. |
+| Shopping Bag | A compact responsive item grid and a sticky summary on large screens improve access to totals and checkout. |
+| Checkout | Numbered contact and delivery sections, inline validation and a responsive order summary clarify the payment journey. |
+| Payment Status Pages | Separate confirmed, pending and cancelled states provide appropriate feedback and navigation. |
+| Customer Account | A unified My Profile page replaces the proposed separate dashboard and sidebar, reducing navigation steps. |
+| Header and Navigation | Sticky navigation and an always-accessible shopping bag with an overlapping count badge improve access across screen sizes. |
+| Footer | The shared footer retains consistent branding and includes the demonstration store disclaimer. |
+
 The final implementation retains the planned functionality while incorporating justified usability and responsive design improvements.
 
 The original wireframes are retained as evidence of the initial design and planning process.
 
-**Status:** Completed.
+**Status:** Task 4.5 completed — visual wireframe comparison. US17 and final production responsive and accessibility verification remain open.
 
 ## AI Tools Usage
 
