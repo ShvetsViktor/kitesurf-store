@@ -1,11 +1,11 @@
 # KiteSurf Store — Testing Documentation
 
-**Status:** Development testing consolidated; final production QA and validation pending.  
-**Last updated:** 4 December 2026  
-**Project:** Code Institute — Unit 4 Full Stack Frameworks with Django  
-**Live website:** https://kitesurf-store-0b61f643c595.herokuapp.com/  
-**Project documentation:** [README.md](README.md)  
-**Final refinement:** FINAL01 #52 (GitHub issue tracker).
+**Status:** Development testing consolidated; final production QA and validation pending.
+**Last updated:** 9 December 2026
+**Project:** Code Institute — Unit 4 Full Stack Frameworks with Django
+**Live website:** https://kitesurf-store-0b61f643c595.herokuapp.com/
+**Project documentation:** [README.md](README.md)
+**Final refinement:** FINAL02 (remaining submission work); FINAL01 #52 (closed, historical evidence).
 
 ## Contents
 
@@ -20,6 +20,7 @@
 - [Defects and regression testing](#defects-and-regression-testing)
 - [Known limitations](#known-limitations)
 - [Outstanding final verification](#outstanding-final-verification)
+- [Testing Summary](#testing-summary)
 
 ## Testing strategy
 
@@ -236,13 +237,24 @@ Stripe Test Mode is used throughout. No real payments or fulfilment are performe
 | Anonymous/customer ownership restrictions | Account and order tests, production order access checks |
 | Guest order privacy | Automated and local manual evidence |
 | Account deletion and retained orders | Existing account tests and acceptance review |
-| Secrets in currently tracked environment/database files | No matching tracked files found |
+| Confidential files and exposed credentials | See Git credential review below |
 
-The code review inspected CSRF protection, POST-only mutations, authentication decorators, ownership-scoped queries, Stripe signature verification and transaction handling. This is not a penetration test or a historical Git secret scan.
+The code review inspected CSRF protection, POST-only mutations, authentication decorators, ownership-scoped queries, Stripe signature verification and transaction handling. This is not a penetration test.
+
+### Git credential review — 8 December 2026
+
+| Check | Result |
+| --- | --- |
+| Tracked files checked against confidential filename patterns | PASS — no matches |
+| `.gitignore` rules for `.env`, `env.py` and `.venv/` | PASS |
+| Historical filenames across available local Git references | PASS — no matches |
+| Credential scan of available Git history | PASS — 206 commits scanned; no leaks detected |
+
+The review covered available local Git history, including remote-tracking references. No exposed credentials were detected within the scanned scope; this does not guarantee the absence of all secrets.
 
 ### Django deployment check
 
-The Django deployment security check reported four warnings:
+The initial Django deployment security check on Heroku release `v42` reported four warnings. A separate production settings check returned `DEBUG: False`.
 
 | Warning | Outstanding hardening |
 | --- | --- |
@@ -251,7 +263,48 @@ The Django deployment security check reported four warnings:
 | W012 | Secure session cookie flag |
 | W016 | Secure CSRF cookie flag |
 
-These were retained as documented limitations rather than treated as passed security checks. Actual production HTTPS behaviour and DEBUG configuration remain subject to final verification.
+These findings are retained as historical evidence of the initial production configuration.
+
+#### Production security regression — 8 December 2026
+
+Related Issue: FINAL01 #52, Task 4.7; assessment criterion P5.3.
+
+The `feature/production-security` changes configure Heroku proxy HTTPS detection, HTTPS redirection, secure session and CSRF cookies, and a one-hour HSTS policy. The settings are conditional on non-debug operation outside the detected standard test commands.
+
+The following commands were executed locally:
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+pytest
+npm test
+DEVELOPMENT=0 python manage.py check --deploy
+git diff --check
+```
+
+| Check | Actual result |
+| --- | --- |
+| Python automated tests | PASS — 258 tests (9.66 s) |
+| JavaScript automated tests | PASS — 10 tests, 3 suites (0.547 s) |
+| Django system checks | PASS — 0 issues |
+| Migration consistency | PASS — no changes detected |
+| Git whitespace validation | PASS — before this documentation update |
+| Local production deployment check | Four original warnings resolved; two remaining warnings, none silenced |
+
+The latest pytest output did not separately report a subtest count. The previously recorded 24 subtests remain historical evidence.
+
+| Warning | Local production-configuration result |
+| --- | --- |
+| W004 — HSTS | Resolved |
+| W008 — SSL redirect | Resolved |
+| W012 — Secure session cookie | Resolved |
+| W016 — Secure CSRF cookie | Resolved |
+| W005 — HSTS include subdomains | Remains — intentionally not enabled |
+| W021 — HSTS preload | Remains — intentionally not enabled |
+
+Subdomain enforcement and browser preload are outside the current HSTS policy. No warnings were silenced. The local deployment check does not verify actual HTTPS responses, proxy behaviour or cookie attributes on Heroku.
+
+**Production verification pending:** merge and deploy the security changes, confirm the release and Git commit, repeat the deployment and DEBUG checks, verify HTTP-to-HTTPS redirection and HSTS headers, inspect session and CSRF cookie attributes, and perform targeted authentication and checkout checks. No production PASS is claimed for the new configuration.
 
 ## Code validation
 
@@ -294,11 +347,35 @@ Formal W3C Nu HTML Checker and W3C CSS Validator results are **pending**, not PA
 
 Tracked files and resource references were reviewed. README illustrations, wireframes, ERD, responsive hero variants, fallback image and manifest icons have recorded references. Empty standard Django modules were retained. No obvious temporary development files were identified in Git. The S3 bucket was not comprehensively audited for obsolete objects.
 
+### Link and Resource Verification — 8 December 2026
+
+Related Issue: FINAL01 #52, Task 4.7; assessment criterion P5.2.
+
+| Check | Checked | Result |
+| --- | ---: | --- |
+| Local documentation file references | 24 | PASS — all exist |
+| Markdown anchors | 30 | PASS — all matched |
+| External documentation URLs | 7 | PASS — HTTP 200 |
+| Named Django URL routes | 17 | PASS — all resolved |
+| Static resources referenced by template links | 6 | PASS — all found locally |
+| Bootstrap CSS CDN | 1 | PASS — HTTP 200 |
+| **Total** | **85** | **PASS — no failures** |
+
+The review used targeted documentation reference checks, an inventory of double-quoted `href` attributes in tracked HTML templates, Django URL reversal with representative arguments, static file finders and HTTP requests. Markdown anchor matching used simplified heading rules. External URL checks excluded fenced code examples. No obvious broken or empty links were identified in the reviewed template inventory.
+
+No application code changes or additional automated tests were required. URL reversal does not establish page accessibility or correct navigation for every customer state; local static file discovery does not establish S3 delivery. Final production navigation and representative asset delivery checks remain pending.
+
 ## Responsive design and accessibility
 
-The original desktop, tablet and mobile wireframes were compared with the implemented home, catalogue, PDP, bag, checkout, payment status pages, profile and shared navigation/footer. The profile and shared navigation/footer visual review explicitly included desktop, 768px tablet and 440px mobile. Final design decisions are recorded in README.md and FINAL01 #52.
+On 8 December 2026, 34 production interface screenshots were collected and converted to WebP for the [User Stories](README.md#user-stories-and-prioritisation) section, including six mobile views. These illustrate the interface and do not independently establish accessibility, ownership, persistence or payment correctness. No additional decline screenshot is required for this documentation batch; existing decline evidence is retained.
+
+The original desktop, tablet and mobile wireframes were compared with the implemented home, catalogue, PDP, bag, checkout, payment status pages, profile and shared navigation/footer. The profile and shared navigation/footer visual review explicitly included desktop, 768px tablet and 440px mobile. Task 4.5 visual wireframe comparison is complete, with all nine reviewed pages or components recorded as PASS. Significant design differences and their rationale are documented in [README.md](README.md#final-wireframe-review-summary). These results do not close US17 or establish final production responsive or accessibility compliance.
 
 Catalogue accessibility review confirmed associated search/category labels, alternative text and semantic structure by inspection. Targeted gallery keyboard interaction, visible focus styling, accessible notification controls and form error associations were reviewed during refinement. Lighthouse accessibility scores are recorded below. Comprehensive keyboard navigation, WAVE, cross-browser and production responsive testing are pending.
+
+### Browser Compatibility
+
+Final Chrome, Safari and Firefox verification remains pending; no completed browser matrix is claimed.
 
 ## Performance testing
 
@@ -349,8 +426,12 @@ Audits were performed using Chrome DevTools Lighthouse against the deployed Hero
 
 Production Lighthouse audits (3–4 December 2026) covered six pages in mobile and desktop modes: Performance 91–100, Accessibility 95–100 and Best Practices 100 in all 12 runs. SEO was not audited. Profile and product detail accessibility findings require detailed review; the summary screenshots do not identify their causes. These are individual lab measurements, not comprehensive accessibility certification or proof of payment functionality. The deployment revision was not recorded in the screenshots.
 
-All 12 evidence images use optimised WebP format with original dimensions retained. The current evidence set totals approximately 1,049.7 KiB. Personal details in profile and checkout evidence must be obscured before publication, including report previews.
+All 12 Lighthouse evidence images use optimised WebP format with original dimensions retained. The current evidence set totals approximately 1,049.7 KiB. Review profile and checkout evidence before publication to ensure no real personal information or active credentials are exposed.
 
+
+### Inter font verification
+
+Inter font verification (8 December 2026) — PASS. FontTools inspection confirmed a reduction from 343.98 KiB to 186.61 KiB (157.38 KiB; 45.75%), from 2,852 to 790 Unicode characters and from 2,937 to 1,662 glyphs. All selected required characters, including `£`, passed. Both variable axes (weight 100–900 and optical size 14–32) and their defaults were preserved. Copyright and embedded SIL Open Font License 1.1 metadata were retained. The accompanying licence permits modification and redistribution and does not specify a Reserved Font Name. CSS retains `font-display: swap` and weight 100–900. Character verification was limited to the selected character set.
 
 ## Deployment and storage verification
 
@@ -365,11 +446,36 @@ All 12 evidence images use optimised WebP format with original dimensions retain
 | 1 Dec | Checkout, Stripe and SMTP deployed and verified, PR #50 |
 | 2 Dec | Order history deployed and verified |
 | 3 Dec | Final refinement merged via PR #59, `bff3673`; final production verification pending |
-| 4 Dec | Code-quality branch local regression passed; integration/deployment pending |
+| 4 Dec | Final code-quality changes merged via PR #60 and successfully deployed to Heroku release v42 (`962c7670`); release and Git commit match verified |
+
+### Production Release Verification
+
+The Heroku code release deployed on 4 December 2026 was checked against the local Git repository on 8 December 2026.
+
+| Item | Result |
+| --- | --- |
+| Heroku application | `kitesurf-store` |
+| Heroku release | `v42` |
+| Deployment date | 4 December 2026, 00:51 UTC |
+| Git branch | `main` |
+| Git commit SHA | `962c767078f5068a715417961a3177902216dd31` |
+| Deployed commit | `962c7670` |
+| Working tree | Clean |
+| Release and Git commit match | **PASS** |
+
+The verification confirmed that Heroku release `v42` corresponds to the verified commit on the `main` branch following the merge of PR #60.
+
+Final code-quality changes were successfully deployed to production. Release v43 subsequently changed configuration only; the recorded deployed code remains `962c7670`.
 
 S3 static cache policy `public, max-age=86400` was confirmed in Django storage configuration. The cache policy was applied to existing static assets. The logo subsequently returned HTTP 200 with the expected cache header, content type and length. Other representative asset headers and the new checkout-success script delivery remain to be confirmed. The media prefix was not targeted. No comprehensive S3 cleanup was performed.
 
 FEAT03 logs contained four successful webhook HTTP 200 responses and no HTTP 500 responses. Two logout requests returned HTTP 403; repeat logout verification passed, but the original cause was not established. Historical `/favicon.ico` HTTP 404 responses preceded the favicon refinement.
+
+### AWS environment configuration — 8 December 2026
+
+The S3 bucket name and region were moved from hardcoded settings to required environment variables when AWS storage is enabled. Local Django settings resolved the expected bucket, region, static URL and media URL. Both variables were confirmed on Heroku; adding them created configuration-only release `v43`.
+
+The existing Python regression suite passed (258 tests and 24 subtests in 9.53 seconds), Django reported no system check issues and no migration changes were detected. No additional tests were introduced. Deployment and production verification of the updated source configuration remain pending.
 
 ## Defects and regression testing
 
@@ -389,18 +495,25 @@ The final code-quality review also removed unused imports and a CSS token and co
 - Pending orders do not reserve stock before payment. Insufficient stock after payment requires handling; automatic refunds are not established by the recorded tests.
 - Abandoned sessions are not automatically expired in the local database through webhook events. Session reuse is not comprehensive protection against simultaneous submissions. Dedicated checkout rate limiting and asynchronous payment methods are outside scope.
 - Historical orders retain checkout personal information after account deletion. No automatic retention expiry is implemented.
-- Four Django deployment security warnings remain, as documented above.
+- The four original deployment warnings are resolved locally; W005 and W021 remain intentionally. The new security configuration has not yet been verified on Heroku.
 - Static filenames are not content-versioned; browser caching may retain older assets for up to 24 hours.
-- Font licence file is retained; final subset licence/character verification remains pending.
 - Price sorting, related products and Google sign-in are deferred enhancements, not failed in-scope tests.
 - No exhaustive coverage, load testing, penetration testing or accessibility compliance claim is made.
 
 ## Outstanding final verification
 
-The following items remain open under FINAL01 #52. Existing development evidence should be reused rather than repeating tests unnecessarily.
+The following verification checklist is carried forward from FINAL01 #52 into FINAL02. Checked items record completed historical work. Existing development evidence should be reused rather than repeating tests unnecessarily.
 
-- [ ] Task 4.7 mandatory requirements review and integration/deployment of final code-quality changes.
-- [ ] Confirm production HTTPS, DEBUG configuration and delivery of the external checkout-success script; verify pending-page refresh in a browser after extraction.
+- [ ] Task 4.7 mandatory requirements review.
+- [x] Integration and production deployment of final code-quality changes via PR #60.
+- [x] Production release verification: Heroku v42 matches Git commit `962c7670` on the `main` branch.
+- [x] Confirm `DEBUG=False` on Heroku release v42 before security hardening.
+- [x] Complete local production security configuration and regression checks (258 Python tests and 10 JavaScript tests).
+- [ ] Merge and deploy security changes; verify the new release and commit, DEBUG, deployment checks, HTTPS redirection, HSTS and secure cookies.
+- [x] Review Git history for exposed credentials and record actual findings (206 commits scanned; no leaks detected).
+- [x] Complete targeted P5.2 link and resource verification (85 checks passed).
+- [x] Document the P5.6 Heroku deployment procedure, including Neon, migrations, S3, Stripe and SMTP. Fresh deployment of the guide has not been independently verified.
+- [ ] Verify delivery of the external checkout-success script and pending-page refresh in a browser after extraction.
 - [ ] Final production functional checks where evidence gaps remain, including refinement behaviour and US17.
 - [ ] Production responsive checks across relevant pages and viewport sizes.
 - [ ] Cross-browser verification in Chrome, Safari and Firefox.
@@ -408,7 +521,27 @@ The following items remain open under FINAL01 #52. Existing development evidence
 - [ ] W3C rendered HTML and CSS validation.
 - [x] Representative production Lighthouse mobile and desktop audits (12 reports).
 - [ ] Review detailed accessibility findings and SEO/noindex configuration as appropriate.
-- [ ] Representative S3 cache headers and final font verification.
-- [ ] Redact personal details in profile and checkout screenshots before publication; complete remaining evidence and QA01 closure.
+- [x] Inter font licence, selected required characters, variable font axes and metadata verification.
+- [ ] Representative S3 cache headers verification in the final production environment.
+- [ ] Review screenshots for real personal information and active credentials; complete remaining evidence.
 
-**Current conclusion:** All recorded final local automated regression and source-quality checks passed on 4 December 2026. Historical feature-level manual and deployment verification is consolidated above. Final production QA and formal validation remain outstanding; this document will be extended with actual results when those checks are performed.
+**Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The new security configuration remains pending production deployment and verification. Targeted P5.2 link and resource verification on 8 December 2026 passed all 85 checks. Historical feature-level manual and deployment verification is consolidated above. Final production QA and formal validation remain outstanding; this document will be extended with actual results when those checks are performed.
+
+## Testing Summary
+
+| Area | Recorded status |
+| --- | --- |
+| Python automated tests | PASS — 258 |
+| Python subtests | PASS — 24 (4 December) |
+| JavaScript automated tests | PASS — 10, 3 suites |
+| Python and JavaScript source checks | PASS |
+| Link and resource verification | PASS — 85 checks |
+| Manual functional and payment testing | Historical evidence recorded; final production checks pending |
+| HTML and CSS validation | Final verification pending |
+| Responsive and browser compatibility | Final verification pending |
+| Accessibility | Targeted evidence recorded; final WAVE and keyboard checks pending |
+| Lighthouse | 12 production audits recorded |
+| Security | Local regression passed; production verification pending |
+| Final deployment | Pending |
+
+**Overall status:** Core development testing is complete; final production QA and submission verification remain outstanding.
