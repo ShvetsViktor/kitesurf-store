@@ -1,11 +1,11 @@
 # KiteSurf Store — Testing Documentation
 
 **Status:** Development testing consolidated; final production QA and validation pending.  
-**Last updated:** 8 December 2026\
+**Last updated:** 9 December 2026  
 **Project:** Code Institute — Unit 4 Full Stack Frameworks with Django  
 **Live website:** https://kitesurf-store-0b61f643c595.herokuapp.com/  
 **Project documentation:** [README.md](README.md)  
-**Final refinement:** FINAL01 #52 (GitHub issue tracker).
+**Final refinement:** FINAL02 (remaining submission work); FINAL01 #52 (closed, historical evidence).
 
 ## Contents
 
@@ -20,6 +20,7 @@
 - [Defects and regression testing](#defects-and-regression-testing)
 - [Known limitations](#known-limitations)
 - [Outstanding final verification](#outstanding-final-verification)
+- [Testing Summary](#testing-summary)
 
 ## Testing strategy
 
@@ -366,9 +367,15 @@ No application code changes or additional automated tests were required. URL rev
 
 ## Responsive design and accessibility
 
+On 8 December 2026, 34 production interface screenshots were collected and converted to WebP for the [User Stories](README.md#user-stories-and-prioritisation) section, including six mobile views. These illustrate the interface and do not independently establish accessibility, ownership, persistence or payment correctness. No additional decline screenshot is required for this documentation batch; existing decline evidence is retained.
+
 The original desktop, tablet and mobile wireframes were compared with the implemented home, catalogue, PDP, bag, checkout, payment status pages, profile and shared navigation/footer. The profile and shared navigation/footer visual review explicitly included desktop, 768px tablet and 440px mobile. Task 4.5 visual wireframe comparison is complete, with all nine reviewed pages or components recorded as PASS. Significant design differences and their rationale are documented in [README.md](README.md#final-wireframe-review-summary). These results do not close US17 or establish final production responsive or accessibility compliance.
 
 Catalogue accessibility review confirmed associated search/category labels, alternative text and semantic structure by inspection. Targeted gallery keyboard interaction, visible focus styling, accessible notification controls and form error associations were reviewed during refinement. Lighthouse accessibility scores are recorded below. Comprehensive keyboard navigation, WAVE, cross-browser and production responsive testing are pending.
+
+### Browser Compatibility
+
+Final Chrome, Safari and Firefox verification remains pending; no completed browser matrix is claimed.
 
 ## Performance testing
 
@@ -419,8 +426,12 @@ Audits were performed using Chrome DevTools Lighthouse against the deployed Hero
 
 Production Lighthouse audits (3–4 December 2026) covered six pages in mobile and desktop modes: Performance 91–100, Accessibility 95–100 and Best Practices 100 in all 12 runs. SEO was not audited. Profile and product detail accessibility findings require detailed review; the summary screenshots do not identify their causes. These are individual lab measurements, not comprehensive accessibility certification or proof of payment functionality. The deployment revision was not recorded in the screenshots.
 
-All 12 evidence images use optimised WebP format with original dimensions retained. The current evidence set totals approximately 1,049.7 KiB. Personal details in profile and checkout evidence must be obscured before publication, including report previews.
+All 12 Lighthouse evidence images use optimised WebP format with original dimensions retained. The current evidence set totals approximately 1,049.7 KiB. Review profile and checkout evidence before publication to ensure no real personal information or active credentials are exposed.
 
+
+### Inter font verification
+
+Inter font verification (8 December 2026) — PASS. FontTools inspection confirmed a reduction from 343.98 KiB to 186.61 KiB (157.38 KiB; 45.75%), from 2,852 to 790 Unicode characters and from 2,937 to 1,662 glyphs. All selected required characters, including `£`, passed. Both variable axes (weight 100–900 and optical size 14–32) and their defaults were preserved. Copyright and embedded SIL Open Font License 1.1 metadata were retained. The accompanying licence permits modification and redistribution and does not specify a Reserved Font Name. CSS retains `font-display: swap` and weight 100–900. Character verification was limited to the selected character set.
 
 ## Deployment and storage verification
 
@@ -439,7 +450,7 @@ All 12 evidence images use optimised WebP format with original dimensions retain
 
 ### Production Release Verification
 
-The production Heroku release was verified against the local Git repository on 4 December 2026.
+The Heroku code release deployed on 4 December 2026 was checked against the local Git repository on 8 December 2026.
 
 | Item | Result |
 | --- | --- |
@@ -454,7 +465,7 @@ The production Heroku release was verified against the local Git repository on 4
 
 The verification confirmed that Heroku release `v42` corresponds to the verified commit on the `main` branch following the merge of PR #60.
 
-Final code-quality changes were successfully deployed to production.
+Final code-quality changes were successfully deployed to production. Release v43 subsequently changed configuration only; the recorded deployed code remains `962c7670`.
 
 S3 static cache policy `public, max-age=86400` was confirmed in Django storage configuration. The cache policy was applied to existing static assets. The logo subsequently returned HTTP 200 with the expected cache header, content type and length. Other representative asset headers and the new checkout-success script delivery remain to be confirmed. The media prefix was not targeted. No comprehensive S3 cleanup was performed.
 
@@ -486,13 +497,12 @@ The final code-quality review also removed unused imports and a CSS token and co
 - Historical orders retain checkout personal information after account deletion. No automatic retention expiry is implemented.
 - The four original deployment warnings are resolved locally; W005 and W021 remain intentionally. The new security configuration has not yet been verified on Heroku.
 - Static filenames are not content-versioned; browser caching may retain older assets for up to 24 hours.
-- Inter font verification (8 December 2026) — PASS. FontTools inspection confirmed a reduction from 343.98 KiB to 186.61 KiB (157.38 KiB; 45.75%), from 2,852 to 790 Unicode characters and from 2,937 to 1,662 glyphs. All selected required characters, including `£`, passed. Both variable axes (weight 100–900 and optical size 14–32) and their defaults were preserved. Copyright and embedded SIL Open Font License 1.1 metadata were retained. The accompanying licence permits modification and redistribution and does not specify a Reserved Font Name. CSS retains `font-display: swap` and weight 100–900. Character verification was limited to the selected character set.
 - Price sorting, related products and Google sign-in are deferred enhancements, not failed in-scope tests.
 - No exhaustive coverage, load testing, penetration testing or accessibility compliance claim is made.
 
 ## Outstanding final verification
 
-The following items remain open under FINAL01 #52. Existing development evidence should be reused rather than repeating tests unnecessarily.
+The following verification checklist is carried forward from FINAL01 #52 into FINAL02. Checked items record completed historical work. Existing development evidence should be reused rather than repeating tests unnecessarily.
 
 - [ ] Task 4.7 mandatory requirements review.
 - [x] Integration and production deployment of final code-quality changes via PR #60.
@@ -513,6 +523,25 @@ The following items remain open under FINAL01 #52. Existing development evidence
 - [ ] Review detailed accessibility findings and SEO/noindex configuration as appropriate.
 - [x] Inter font licence, selected required characters, variable font axes and metadata verification.
 - [ ] Representative S3 cache headers verification in the final production environment.
-- [ ] Redact personal details in profile and checkout screenshots before publication; complete remaining evidence and QA01 closure.
+- [ ] Review screenshots for real personal information and active credentials; complete remaining evidence and QA01 closure.
 
 **Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The new security configuration remains pending production deployment and verification. Targeted P5.2 link and resource verification on 8 December 2026 passed all 85 checks. Historical feature-level manual and deployment verification is consolidated above. Final production QA and formal validation remain outstanding; this document will be extended with actual results when those checks are performed.
+
+## Testing Summary
+
+| Area | Recorded status |
+| --- | --- |
+| Python automated tests | PASS — 258 |
+| Python subtests | PASS — 24 (4 December) |
+| JavaScript automated tests | PASS — 10, 3 suites |
+| Python and JavaScript source checks | PASS |
+| Link and resource verification | PASS — 85 checks |
+| Manual functional and payment testing | Historical evidence recorded; final production checks pending |
+| HTML and CSS validation | Final verification pending |
+| Responsive and browser compatibility | Final verification pending |
+| Accessibility | Targeted evidence recorded; final WAVE and keyboard checks pending |
+| Lighthouse | 12 production audits recorded |
+| Security | Local regression passed; production verification pending |
+| Final deployment | Pending |
+
+**Overall status:** Core development testing is complete; final production QA and submission verification remain outstanding.
