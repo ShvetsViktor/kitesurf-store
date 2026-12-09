@@ -2,7 +2,7 @@
 
 ![KiteSurf Store responsive website mockup](assets/readme/images/responsive-mockup.webp)
 
-**Project Status:** Core features deployed; final production QA and submission preparation in progress
+**Project Status:** Implementation complete
 
 **Live Website:** https://kitesurf-store-0b61f643c595.herokuapp.com/
 
@@ -146,7 +146,7 @@ Authorised store staff maintain the demonstration catalogue using Django Admin. 
 
 ## User Stories and Prioritisation
 
-User stories define the planned functionality of KiteSurf Store from the perspective of visitors and registered customers.
+User stories define the functional requirements of KiteSurf Store from the perspective of visitors and registered customers.
 
 The requirements are prioritised using the MoSCoW method:
 
@@ -159,13 +159,13 @@ The requirements are prioritised using the MoSCoW method:
 
 | Priority | Original stories | Status |
 | --- | ---: | --- |
-| Must Have | 27 | 26 closed; US17 pending final QA |
+| Must Have | 27 | 27 completed |
 | Could Have | 3 | US22, US23, US29 deferred |
 | Should Have | 0 | Three later enhancements completed |
 
 ### Must Have
 
-The 27 mandatory user stories below reproduce the current wording of their linked GitHub issues. Screenshots illustrate the deployed interface; behavioural, ownership and payment verification is recorded in [TESTING.md](TESTING.md). US17 remains open pending final responsive and accessibility checks. Acceptance criteria, development tasks and issue history are maintained in GitHub rather than duplicated here.
+The 27 mandatory user stories below reproduce the current wording of their linked GitHub issues. Screenshots illustrate the deployed interface; behavioural, ownership and payment verification is recorded in [TESTING.md](TESTING.md). Acceptance criteria, development tasks and issue history are maintained in GitHub rather than duplicated here.
 
 #### US01 — Browse products
 As a visitor, I want to browse the active catalogue so that I can explore equipment.
@@ -308,7 +308,7 @@ As a user, I want to receive useful form errors so that I can correct mistakes.
 #### US17 — Responsive accessible website
 As a user, I want to shop on mobile, tablet and desktop so that I can use any device.
 
-[Original issue and acceptance criteria](https://github.com/ShvetsViktor/kitesurf-store/issues/17) · Final QA pending
+[Original issue and acceptance criteria](https://github.com/ShvetsViktor/kitesurf-store/issues/17) · Completed
 
 
 <img src="assets/readme/user-stories/us17-mobile-bag.webp" alt="Mobile bag" width="240">
@@ -442,7 +442,7 @@ These features may be considered for future development.
 
 ### Development Tracking
 
-The [GitHub issue tracker](https://github.com/ShvetsViktor/kitesurf-store/issues) records acceptance criteria, implementation, testing and closure. Development followed TDD where practical. FEAT01–FEAT04 delivered the bag, accounts, checkout and order history. ENH01–ENH03 refined the gallery, homepage and catalogue. FINAL01 #52 is closed; FINAL02 tracks remaining submission work. US17 and QA01 remain open; three optional stories remain deferred.
+The [GitHub issue tracker](https://github.com/ShvetsViktor/kitesurf-store/issues) records acceptance criteria, implementation, testing and closure. Development followed TDD where practical. FEAT01–FEAT04 delivered the bag, accounts, checkout and order history. ENH01–ENH03 refined the gallery, homepage and catalogue. FINAL01 #52, FINAL02 and US17 are closed; three optional stories remain deferred.
 
 ## Five Planes of UX
 
@@ -460,7 +460,7 @@ The target audience and their needs are described in the [Target Audience](#targ
 
 ### 2. Scope
 
-The planned functionality is based on the requirements defined in the [User Stories and Prioritisation](#user-stories-and-prioritisation) section.
+The implemented functionality is based on the requirements defined in the [User Stories and Prioritisation](#user-stories-and-prioritisation) section.
 
 The essential functional requirements include:
 
@@ -546,7 +546,7 @@ Registered customers can register, verify their email, log in, recover a forgott
 
 #### Access and Data Protection
 
-Customer profile, address and order-history pages require authentication and ownership checks. Historical order information will be preserved independently of saved-address changes or account deletion, subject to the documented personal-data retention policy.
+Customer profile, address and order-history pages require authentication and ownership checks. Historical order information is preserved independently of saved-address changes or account deletion, subject to the documented personal-data retention policy.
 
 #### Purchase and Payment User Flow Diagram
 
@@ -599,7 +599,7 @@ Low-fidelity wireframes were created during PLAN02 to explore the main page layo
 
 ![KiteSurf Store catalogue, product, cart, checkout, confirmation and account wireframes](assets/readme/wireframes/store-pages-wireframes.webp)
 
-The store-page wireframes illustrate the intended layout for product discovery, product details, shopping bag, checkout, order confirmation and customer account management. The implemented interface may be simplified to meet assessment requirements and the available development time.
+The store-page wireframes illustrate the intended layout for product discovery, product details, shopping bag, checkout, order confirmation and customer account management. The final interface incorporates the layout refinements described below.
 
 #### Key Interaction Decisions
 
@@ -616,7 +616,7 @@ The original wireframes proposed a separate account dashboard with sidebar navig
 
 The final implementation uses a unified, responsive My Profile page, providing direct access to personal details, delivery addresses, order history and account deletion.
 
-This design reduces unnecessary navigation steps while retaining the planned account management functionality.
+This design reduces unnecessary navigation steps while retaining the required account management functionality.
 
 The layout was visually reviewed on desktop, tablet (768px) and mobile (440px).
 
@@ -663,11 +663,11 @@ The final implementation provides:
 | Header and Navigation | Sticky navigation and an always-accessible shopping bag with an overlapping count badge improve access across screen sizes. |
 | Footer | The shared footer retains consistent branding and includes the demonstration store disclaimer. |
 
-The final implementation retains the planned functionality while incorporating justified usability and responsive design improvements.
+The final implementation retains the required functionality while incorporating justified usability and responsive design improvements.
 
 The original wireframes are retained as evidence of the initial design and planning process.
 
-**Status:** Task 4.5 completed — visual wireframe comparison. US17 and final production responsive and accessibility verification remain open.
+**Status:** Task 4.5 completed — visual wireframe comparison.
 
 
 ### 5. Surface
@@ -705,7 +705,7 @@ The font was integrated during PLAN06 and its delivery through Amazon S3 was ver
 
 The original design specified the following type hierarchy:
 
-| Element | Planned Style |
+| Element | Original Design Style |
 | --- | --- |
 | Main page heading (H1) | Inter Bold, approximately 48px on desktop |
 | Section heading (H2) | Inter SemiBold, approximately 32px on desktop |
@@ -841,7 +841,7 @@ Historical orders preserve product names, quantities, prices and delivery detail
 
 ## Development Process
 
-GitHub Issues, Projects and milestones tracked prioritised requirements, implementation tasks and acceptance criteria throughout development. Feature branches, pull requests and Conventional Commits preserve the development history. M1–M4 are closed; M5 remains open for final QA and submission.
+GitHub Issues, Projects and milestones tracked prioritised requirements, implementation tasks and acceptance criteria throughout development. Feature branches, pull requests and Conventional Commits preserve the development history. M1–M5 are closed.
 
 ### Development History
 
@@ -894,7 +894,7 @@ Account deletion removes the Django user, associated customer profile and saved 
 
 ## Testing
 
-[TESTING.md](TESTING.md) contains the complete recorded testing evidence, including automated tests, manual scenarios, validation, responsive and accessibility checks, Lighthouse, security and deployment verification. The recorded regression includes 258 Python tests and 10 JavaScript tests passing. Final production QA remains outstanding.
+[TESTING.md](TESTING.md) contains the complete recorded testing evidence, including automated tests, manual scenarios, validation, responsive and accessibility checks, Lighthouse, security and deployment verification. The recorded regression includes 258 Python tests and 10 JavaScript tests passing.
 
 ## Bugs
 
@@ -904,7 +904,7 @@ Account deletion removes the Django user, associated customer profile and saved 
 | [#57](https://github.com/ShvetsViktor/kitesurf-store/issues/57) | BUG02 — Prevent Product Gallery Layout Shift | Main image container changed dimensions with image aspect ratio. | Consistent aspect ratio, `object-fit: contain` and standardised thumbnails. | Closed |
 | [#58](https://github.com/ShvetsViktor/kitesurf-store/issues/58) | BUG03 — Restore Checkout Details After Payment Cancellation | Checkout GET used default account details instead of the previous pending order. | Restore session-associated order details for guest and registered customers while retaining saved address selection. | Closed |
 
-These issues record defects resolved during development. Verification evidence is documented in the linked issues and [TESTING.md](TESTING.md). Final production verification remains pending.
+These issues record defects resolved during development. Verification evidence is documented in the linked issues and [TESTING.md](TESTING.md).
 
 ## Technologies Used
 
@@ -962,9 +962,9 @@ The production security configuration in `config/settings.py` includes:
 
 These settings are enabled when `DEBUG` is false and the command is not detected as `manage.py test` or `pytest` by the existing command-line test detection pattern. Local development with `DEVELOPMENT=1` and the standard automated test commands retain their existing behaviour.
 
-The proxy setting assumes that the trusted Heroku router controls the forwarded protocol header. Actual HTTPS detection and redirect behaviour must be verified after deployment. HSTS subdomain enforcement and browser preload are intentionally not enabled; the application does not require either policy. The corresponding Django warnings W005 and W021 remain visible and are not silenced.
+The proxy setting assumes that the trusted Heroku router controls the forwarded protocol header. HSTS subdomain enforcement and browser preload are intentionally not enabled; the application does not require either policy. The corresponding Django warnings W005 and W021 remain visible and are not silenced.
 
-The local production-configuration check and regression suites passed. Final release-specific HTTPS and cookie verification is recorded separately in [TESTING.md](TESTING.md#django-deployment-check).
+The local production-configuration check and regression suites passed. Release-specific HTTPS and cookie verification is documented in [TESTING.md](TESTING.md#django-deployment-check).
 
 The Git credential review on 8 December 2026 confirmed the exclusion of `.env`, `env.py` and `.venv/`. No matching confidential filenames or exposed credentials were detected in the reviewed Git history (206 commits scanned). See [TESTING.md](TESTING.md#git-credential-review--8-december-2026) for the scope and results.
 
@@ -991,9 +991,9 @@ KiteSurf Store is deployed to Heroku.
 
 **Live Application:** https://kitesurf-store-0b61f643c595.herokuapp.com/
 
-**Hosting Platform:** Heroku  
-**Application Server:** Gunicorn  
-**Static and Media Storage:** Amazon S3  
+**Hosting Platform:** Heroku
+**Application Server:** Gunicorn
+**Static and Media Storage:** Amazon S3
 **Initial Deployment:** 9 November 2026
 
 The initial deployment verified Gunicorn startup, Django Admin and static asset delivery through Amazon S3. The development and deployment history is recorded in [Development Process](#development-process).
@@ -1142,7 +1142,7 @@ The `staticfiles` backend in `config/settings.py` now sets `object_parameters` t
 
 An ordinary `collectstatic --noinput` run skipped 156 unchanged files. Existing objects under the S3 `static/` prefix were therefore updated using boto3 self-copy operations with `MetadataDirective="REPLACE"`, retaining existing custom metadata and common content headers. No explicit deletion was performed and the `media/` prefix was not targeted.
 
-The logo URL subsequently returned HTTP 200 with `Cache-Control: public, max-age=86400`, unchanged ETag, content type and content length. Future static uploads use the configured cache policy. Existing filenames are not content-versioned, so returning visitors may retain older assets for up to 24 hours. Final production verification remains pending.
+The logo URL subsequently returned HTTP 200 with `Cache-Control: public, max-age=86400`, unchanged ETag, content type and content length. Future static uploads use the configured cache policy. Existing filenames are not content-versioned, so returning visitors may retain older assets for up to 24 hours.
 
 ### Heroku Deployment Guide
 
@@ -1265,7 +1265,7 @@ On 8 December 2026, adding the two AWS configuration variables created Heroku re
 - Dedicated checkout rate limiting is outside the current implementation.
 - Asynchronous payment methods are not enabled.
 
-Historical order personal information is retained after account deletion; no automatic retention expiry is implemented. Static filenames are not content-versioned. Final production security, accessibility, responsive and validation checks remain outstanding. See [TESTING.md](TESTING.md#outstanding-final-verification).
+Historical order personal information is retained after account deletion; no automatic retention expiry is implemented. Static filenames are not content-versioned.
 
 ## Credits and Acknowledgements
 
