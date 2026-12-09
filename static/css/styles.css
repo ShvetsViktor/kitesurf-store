@@ -27,6 +27,12 @@
     --bs-success: #157347;
     --bs-success-rgb: 21, 115, 71;
     --bs-secondary-color: var(--bs-secondary);
+
+    /* Accessible Bootstrap link colours */
+    --bs-link-color: var(--color-primary);
+    --bs-link-color-rgb: 0, 127, 134;
+    --bs-link-hover-color: #00666c;
+    --bs-link-hover-color-rgb: 0, 102, 108;
 }
 
 /* Base styles */
