@@ -803,6 +803,121 @@ The diagram records the original seven custom entities, their fields, types and 
 - **CustomerProfile → Order:** Customers can have multiple orders. Guest orders do not require an account (`SET_NULL`).
 - **Order → OrderItem:** Each order contains purchased products (`CASCADE`).
 
+### Implemented Data Schema
+
+The following tables describe all seven custom models. Each has an automatically generated `id` (`BigAutoField`, primary key). Fields are required unless identified as optional; `blank=True` permits empty form values, while `null=True` permits database NULL values. Monetary fields use GBP and `DecimalField(max_digits=10, decimal_places=2)`.
+
+#### Category
+
+Defined in `products/models.py`. Organises equipment into categories.
+
+| Field | Type and constraints | Purpose |
+| --- | --- | --- |
+| `name` | CharField(100), unique | Category name |
+| `slug` | SlugField(50), unique | URL-friendly category identifier |
+| `description` | TextField, optional | Category description |
+
+Categories are ordered alphabetically by name.
+
+#### Product
+
+Defined in `products/models.py`. Stores catalogue information, pricing and stock.
+
+| Field | Type and constraints | Purpose |
+| --- | --- | --- |
+| `category` | ForeignKey(Category), PROTECT | Product category |
+| `sku` | CharField(50), unique | Stock keeping identifier |
+| `name` | CharField(200) | Product name |
+| `description` | TextField | Product description |
+| `price` | DecimalField(10, 2), greater than zero | Unit price |
+| `stock` | PositiveIntegerField, default 0 | Available quantity, non-negative |
+| `is_active` | BooleanField, default True | Public catalogue visibility |
+| `created_at` | DateTimeField, auto_now_add | Creation timestamp |
+| `updated_at` | DateTimeField, auto_now | Modification timestamp |
+
+Products are ordered newest first. Detail pages use database IDs rather than product slugs. The `primary_image` property returns the designated primary image, the first available image if none is designated, or `None` if no images exist. The `is_available` property requires an active product with stock greater than zero. Active out-of-stock products remain visible; inactive products are excluded from the public catalogue.
+
+#### ProductImage
+
+Defined in `products/models.py`. Supports multiple images per product.
+
+| Field | Type and constraints | Purpose |
+| --- | --- | --- |
+| `product` | ForeignKey(Product), CASCADE | Associated product |
+| `image` | ImageField, upload_to="products/" | Image storage reference |
+| `is_primary` | BooleanField, default False | Primary image flag |
+
+A conditional unique constraint permits at most one primary image per product. Images use Amazon S3 in the deployed application. Deleting a product cascades to its related image database records.
+
+#### CustomerProfile
+
+Defined in `accounts/models.py`. Extends Django's built-in authentication user.
+
+| Field | Type and constraints | Purpose |
+| --- | --- | --- |
+| `user` | OneToOneField(User), CASCADE | Unique association with the authentication account |
+
+The profile is created through a `post_save` signal. Names and email are stored on Django's User model rather than duplicated in the profile.
+
+#### DeliveryAddress
+
+Defined in `accounts/models.py`. Stores reusable customer delivery details.
+
+| Field | Type and constraints | Purpose |
+| --- | --- | --- |
+| `profile` | ForeignKey(CustomerProfile), CASCADE | Address owner |
+| `full_name` | CharField(150) | Recipient name |
+| `address_line_1` | CharField(255) | Primary address line |
+| `address_line_2` | CharField(255), optional | Additional address line |
+| `city` | CharField(100) | Town or city |
+| `county` | CharField(100), optional | County |
+| `postcode` | CharField(8) | UK postcode |
+| `phone_number` | CharField(20), optional | Contact telephone |
+| `is_default` | BooleanField, default False | Preferred delivery address |
+
+UK postcode validation, address ownership and default-address selection are enforced through application logic.
+
+#### Order
+
+Defined in `checkout/models.py`. Stores checkout snapshots, totals and payment information.
+
+| Field | Type and constraints | Purpose |
+| --- | --- | --- |
+| `customer` | ForeignKey(CustomerProfile), SET_NULL, nullable and optional | Registered customer, if applicable |
+| `order_number` | CharField(32), unique, non-editable | UUID-derived uppercase order reference |
+| `full_name` | CharField(150) | Recipient name at checkout |
+| `email` | EmailField(254) | Order contact email |
+| `phone_number` | CharField(20), optional | Contact telephone |
+| `address_line_1` | CharField(255) | Primary delivery address line |
+| `address_line_2` | CharField(255), optional | Additional delivery address line |
+| `city` | CharField(100) | Town or city |
+| `county` | CharField(100), optional | County |
+| `postcode` | CharField(8) | Delivery postcode |
+| `order_total` | DecimalField(10, 2) | Merchandise subtotal |
+| `delivery_cost` | DecimalField(10, 2), default 0 | Delivery charge |
+| `grand_total` | DecimalField(10, 2) | Total including delivery |
+| `status` | CharField(20), choices, default PENDING | Order processing state |
+| `stripe_session_id` | CharField(255), unique, nullable and optional | Stripe Checkout Session reference |
+| `stripe_payment_intent_id` | CharField(255), unique, nullable and optional | Stripe payment reference |
+| `created_at` | DateTimeField, auto_now_add | Creation timestamp |
+| `updated_at` | DateTimeField, auto_now | Modification timestamp |
+
+The order number is generated when absent during saving. Contact and delivery information is retained independently of saved addresses and customer accounts. The five status choices and payment transitions are described under Data Integrity and Payment Handling below.
+
+#### OrderItem
+
+Defined in `checkout/models.py`. Preserves purchased product information.
+
+| Field | Type and constraints | Purpose |
+| --- | --- | --- |
+| `order` | ForeignKey(Order), CASCADE | Associated order |
+| `product` | ForeignKey(Product), PROTECT | Referenced catalogue product |
+| `product_name` | CharField(200) | Product name at purchase |
+| `quantity` | PositiveIntegerField, greater than zero | Purchased quantity |
+| `price` | DecimalField(10, 2), greater than zero | Unit price at purchase |
+
+Database check constraints require positive quantity and price. Stored names and prices preserve historical purchase information when catalogue details change.
+
 ### Design Decisions
 
 - Each equipment size is represented by a separate `Product` record.
