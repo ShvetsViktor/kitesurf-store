@@ -1,11 +1,11 @@
 # KiteSurf Store — Testing Documentation
 
-**Status:** Development testing consolidated; final production QA and validation pending.
+**Status:** Completed — development testing and representative production QA finalised.
 **Last updated:** 9 December 2026
 **Project:** Code Institute — Unit 4 Full Stack Frameworks with Django
 **Live website:** https://kitesurf-store-0b61f643c595.herokuapp.com/
 **Project documentation:** [README.md](README.md)
-**Final refinement:** FINAL02 (remaining submission work); FINAL01 #52 (closed, historical evidence).
+**Final refinement:** FINAL02 and FINAL01 #52 — completed verification records.
 
 ## Contents
 
@@ -19,7 +19,7 @@
 - [Deployment and storage verification](#deployment-and-storage-verification)
 - [Defects and regression testing](#defects-and-regression-testing)
 - [Known limitations](#known-limitations)
-- [Outstanding final verification](#outstanding-final-verification)
+- [Final verification checklist](#final-verification-checklist)
 - [Testing Summary](#testing-summary)
 
 ## Testing strategy
@@ -237,7 +237,7 @@ FEAT03 was deployed through PR #50. Production verification passed for guest/reg
 | Branded 404 page | Local behaviour verified |
 | Branded 500 page | Handler response and preview verified |
 
-Final production checks of these refinements remain pending. The 500 preview is not evidence of a deliberately triggered production server failure.
+Representative production functional and responsive checks were completed on 9 December 2026. The 500 preview is not evidence of a deliberately triggered production server failure.
 
 ### Desktop functional testing — 9 December 2026
 
@@ -388,7 +388,7 @@ Heroku release `v44` was checked following deployment of PR #62.
 | CSRF cookie response | Secure; SameSite=Lax |
 | Other response headers | nosniff, DENY, same-origin referrer and opener policies |
 
-The secure session cookie setting was confirmed on Heroku; its actual browser cookie attribute remains to be inspected. W005 and W021 remain intentional under the documented HSTS policy.
+The session cookie was inspected in Chrome on 9 December 2026: Secure, HttpOnly and SameSite=Lax were confirmed. W005 and W021 remain intentional under the documented HSTS policy.
 
 ## Code validation
 
@@ -477,7 +477,7 @@ Related Issue: FINAL01 #52, Task 4.7; assessment criterion P5.2.
 
 The review used targeted documentation reference checks, an inventory of double-quoted `href` attributes in tracked HTML templates, Django URL reversal with representative arguments, static file finders and HTTP requests. Markdown anchor matching used simplified heading rules. External URL checks excluded fenced code examples. No obvious broken or empty links were identified in the reviewed template inventory.
 
-No application code changes or additional automated tests were required. URL reversal does not establish page accessibility or correct navigation for every customer state; local static file discovery does not establish S3 delivery. Final production navigation and representative asset delivery checks remain pending.
+No application code changes or additional automated tests were required. URL reversal does not establish page accessibility or correct navigation for every customer state; local static file discovery does not establish S3 delivery. Representative production navigation and asset delivery checks subsequently passed.
 
 ## Responsive design and accessibility
 
@@ -530,7 +530,7 @@ Representative browser checks covered navigation, catalogue search and filtering
 | Firefox 159.0.1 (aarch64) | PASS |
 | Safari | PASS — following BUG04 correction |
 
-Targeted local add-to-bag and keyboard regression passed in all three browsers. Production Safari retest is not confirmed in the recorded evidence.
+Chrome and Firefox representative checks passed. Targeted Safari keyboard regression passed locally and in production on 9 December 2026.
 
 ### Responsive verification — 9 December 2026
 
@@ -592,7 +592,7 @@ Audits were performed using Chrome DevTools Lighthouse against the deployed Hero
 | Checkout | Mobile | 96 | 100 | 100 | [Screenshot](assets/testing/lighthouse-checkout-mobile.webp) |
 | Checkout | Desktop | 98 | 100 | 100 | [Screenshot](assets/testing/lighthouse-checkout-desktop.webp) |
 
-Production Lighthouse audits (3–4 December 2026) covered six pages in mobile and desktop modes: Performance 91–100, Accessibility 95–100 and Best Practices 100 in all 12 runs. SEO was not audited. Profile and product detail accessibility findings require detailed review; the summary screenshots do not identify their causes. These are individual lab measurements, not comprehensive accessibility certification or proof of payment functionality. The deployment revision was not recorded in the screenshots.
+Production Lighthouse audits (3–4 December 2026) covered six pages in mobile and desktop modes: Performance 91–100, Accessibility 95–100 and Best Practices 100 in all 12 runs. SEO was not audited. Subsequent WAVE checks identified contrast issues that were corrected and retested on 9 December. The historical Lighthouse screenshots do not establish whether those findings had the same causes. SEO was intentionally excluded from the audit scope for this demonstration site. These are individual lab measurements, not comprehensive accessibility certification or proof of payment functionality. The deployment revision was not recorded in the screenshots.
 
 All 12 Lighthouse evidence images use optimised WebP format with original dimensions retained. The current evidence set totals approximately 1,049.7 KiB.
 
@@ -613,7 +613,7 @@ Inter font verification (8 December 2026) — PASS. FontTools inspection confirm
 | 25 Nov | Accounts deployed and verified |
 | 1 Dec | Checkout, Stripe and SMTP deployed and verified, PR #50 |
 | 2 Dec | Order history deployed and verified |
-| 3 Dec | Final refinement merged via PR #59, `bff3673`; final production verification pending |
+| 3 Dec | Final refinement merged via PR #59, `bff3673`; representative production verification subsequently completed |
 | 4 Dec | Final code-quality changes merged via PR #60 and successfully deployed to Heroku release v42 (`962c7670`); release and Git commit match verified |
 
 ### Production Release Verification
@@ -645,9 +645,9 @@ Release v43 subsequently changed configuration only. The security and documentat
 | Web dyno | Up |
 | Release and Git commit match | **PASS** |
 
-This is the latest release with a recorded commit match, not the final submission release. Subsequent accessibility corrections were deployed and retested; their release number has not yet been recorded.
+Subsequent releases v45 and v46 deployed contrast corrections. Release v47 deployed BUG04 correction `c25738d0` on 9 December 2026 at 18:25:47 UTC; the full Git SHA was `c25738d0fd3857eb7cebf93002a1e182d724137d`. Production Safari retest passed. Release v48 deployed documentation and evidence updates on 9 December 2026 at 18:49:12 UTC, matching main commit `cf60ef14d35031dc47ace62416015cfd9568bc08`; web dyno was up. These are verified historical releases, not a claim that v48 is the latest release.
 
-S3 static cache policy `public, max-age=86400` was confirmed in Django storage configuration. The cache policy was applied to existing static assets. The logo subsequently returned HTTP 200 with the expected cache header, content type and length. On 9 December, `static/fonts/InterVariable.woff2` returned HTTP 200 from Amazon S3, `Cache-Control: public, max-age=86400`, `Content-Type: font/woff2`, and `Content-Length: 191084`. Representative product media delivery was verified on 9 December 2026 at 18:44:24 UTC: `media/products/kite-004-1.webp` returned HTTP 200 from Amazon S3, `Content-Type: image/webp`, `Content-Length: 39550` and server-side encryption `AES256`. The static cache policy does not apply to media. Other representative static asset headers and checkout-success script delivery are not documented here. No comprehensive S3 cleanup was performed.
+S3 static cache policy `public, max-age=86400` was confirmed in Django storage configuration. The cache policy was applied to existing static assets. The logo subsequently returned HTTP 200 with the expected cache header, content type and length. On 9 December, `static/fonts/InterVariable.woff2` returned HTTP 200 from Amazon S3, `Cache-Control: public, max-age=86400`, `Content-Type: font/woff2`, and `Content-Length: 191084`. Representative product media delivery was verified on 9 December 2026 at 18:44:24 UTC: `media/products/kite-004-1.webp` returned HTTP 200 from Amazon S3, `Content-Type: image/webp`, `Content-Length: 39550` and server-side encryption `AES256`. The static cache policy does not apply to media. On 9 December 2026 at 18:43:31 UTC, `static/css/styles.css` and `static/js/bag.js` returned HTTP 200 from Amazon S3 with `Cache-Control: public, max-age=86400`, AES256 encryption and respective content types `text/css` and `text/javascript`. Separate production verification of checkout-success script delivery and actual pending-page refresh was not recorded. No comprehensive S3 cleanup was performed.
 
 FEAT03 logs contained four successful webhook HTTP 200 responses and no HTTP 500 responses. Two logout requests returned HTTP 403; repeat logout verification passed, but the original cause was not established. Historical `/favicon.ico` HTTP 404 responses preceded the favicon refinement.
 
@@ -667,9 +667,9 @@ The existing Python regression suite passed (258 tests and 24 subtests in 9.53 s
 | #57 / BUG02 | Gallery layout shift | Stable responsive image container; targeted manual verification |
 | #58 / BUG03 | Delivery details lost after cancellation | Session-associated order details restored; guest and registered manual verification |
 | FINAL01 #52 | Executable inline payment refresh JavaScript | External script, updated Django assertions and three Jest tests; final regression passed |
-| [#63](https://github.com/ShvetsViktor/kitesurf-store/issues/63) / BUG04 | Keyboard focus lost after adding a product to the shopping bag in Safari | Resolved — preserve and restore focus after the asynchronous request when the button remains enabled; local browser regression passed |
+| [#63](https://github.com/ShvetsViktor/kitesurf-store/issues/63) / BUG04 | Keyboard focus lost after adding a product to the shopping bag in Safari | Resolved — preserve and restore focus after the asynchronous request when the button remains enabled; local and production Safari regression passed |
 
-BUG04 occurred when the focused Add to Bag button was temporarily disabled. Re-enabling it did not restore keyboard focus in Safari. The correction in `static/js/bag.js` records whether the button had focus and restores it in `finally` if the button is enabled. Existing stock validation and duplicate submission protection are unchanged. Local Safari, Chrome and Firefox regression passed; production Safari verification remains to be recorded.
+BUG04 occurred when the focused Add to Bag button was temporarily disabled. Re-enabling it did not restore keyboard focus in Safari. The correction in `static/js/bag.js` records whether the button had focus and restores it in `finally` if the button is enabled. Existing stock validation and duplicate submission protection are unchanged. Representative Chrome and Firefox checks passed; targeted Safari regression passed locally and in production.
 
 The final code-quality review also removed unused imports and a CSS token and corrected Python formatting. These are maintenance findings, not newly discovered functional defects.
 
@@ -683,40 +683,40 @@ The final code-quality review also removed unused imports and a CSS token and co
 - Price sorting, related products and Google sign-in are deferred enhancements, not failed in-scope tests.
 - No exhaustive coverage, load testing, penetration testing or accessibility compliance claim is made.
 
-## Outstanding final verification
+## Final verification checklist
 
 The following verification checklist is carried forward from FINAL01 #52 into FINAL02. Checked items record completed historical work. Existing development evidence should be reused rather than repeating tests unnecessarily.
 
-- [ ] Task 4.7 mandatory requirements review.
+- Task 4.7: final assessment judgement is reserved for the assessor; separate completion evidence for this review is not recorded.
 - [x] Integration and production deployment of final code-quality changes via PR #60.
 - [x] Production release verification: Heroku v42 matches Git commit `962c7670` on the `main` branch.
 - [x] Confirm `DEBUG=False` on Heroku release v42 before security hardening.
 - [x] Complete local production security configuration and regression checks (258 Python tests and 10 JavaScript tests).
 - [x] Deploy security changes and verify v44, commit match, DEBUG, deployment checks, HTTPS redirection, HSTS, secure cookie settings and CSRF cookie header.
-- [ ] Inspect the actual session cookie Secure attribute.
+- [x] Inspect actual session cookie: Secure, HttpOnly and SameSite=Lax.
 - [x] Verify production Stripe success, decline and cancellation.
 - [x] Review Git history for exposed credentials and record actual findings (206 commits scanned; no leaks detected).
 - [x] Complete targeted P5.2 link and resource verification (85 checks passed).
 - [x] Document the P5.6 Heroku deployment procedure, including Neon, migrations, S3, Stripe and SMTP. Fresh deployment of the guide has not been independently verified.
-- [ ] Verify delivery of the external checkout-success script and pending-page refresh in a browser after extraction.
+- Evidence limitation: automated script inclusion and timer tests passed; separate production script delivery and actual pending-page refresh were not recorded.
 - [x] Desktop production functional testing (12 scenarios).
 - [x] Mobile production functional testing (eight scenarios on OnePlus 12).
 - [x] Production responsive checks (six pages at 375 px and 768 px).
-- [x] Cross-browser verification in Chrome, Safari and Firefox (production Safari retest conditional).
-- [x] Resolve BUG04 #63 and verify keyboard focus retention locally; production retest conditional.
+- [x] Cross-browser verification in Chrome, Safari and Firefox (production Safari retest passed).
+- [x] Resolve BUG04 #63 and verify keyboard focus retention locally and in production Safari.
 - [x] Representative WAVE error and contrast verification.
 - [x] Manual keyboard accessibility verification (seven pages).
 - [x] Representative W3C rendered HTML validation.
 - [x] W3C project-specific CSS validation (zero errors; one documented warning).
 - [x] Representative production Lighthouse mobile and desktop audits (12 reports).
-- [ ] Review detailed accessibility findings and SEO/noindex configuration as appropriate.
+- [x] Subsequent WAVE contrast corrections and keyboard checks completed; historical Lighthouse findings are not independently diagnosed and SEO was not audited.
 - [x] Inter font licence, selected required characters, variable font axes and metadata verification.
 - [x] Verify representative S3 font delivery and cache headers on v44.
 - [x] Verify representative S3 product media delivery.
-- [ ] Record final submission release and any remaining static asset verification.
-- [ ] Complete remaining evidence.
+- [x] Record verified release v48 and representative S3 CSS and JavaScript delivery.
+- [x] Consolidate recorded verification evidence and document its limitations.
 
-**Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The security configuration was deployed and verified on v44 on 9 December, with actual session cookie inspection outstanding. The subsequent local regression passed 258 Python and 10 JavaScript tests. Production Stripe success, decline and cancellation passed. Targeted P5.2 link and resource verification on 8 December 2026 passed all 85 checks. Historical feature-level manual and deployment verification is consolidated above. Representative rendered HTML, CSS and WAVE verification passed on 9 December 2026. Initial keyboard navigation and desktop functional testing passed on 9 December 2026. Mobile functional and responsive checks passed. BUG04 #63 was corrected and targeted local browser regression passed, with 258 Python and 10 JavaScript tests and source checks passing. Representative S3 product media delivery passed. Production Safari retest and remaining submission verification are not confirmed in this record.
+**Conclusion:** Recorded automated regression, source-quality checks, production security and cookie checks, Stripe scenarios, representative desktop and mobile functional testing, responsive and browser checks, HTML/CSS validation, WAVE and keyboard verification, and representative S3 delivery passed. BUG04 was corrected and retested locally and in production Safari. Release v48 matched the repository commit and its web dyno was up. Historical Lighthouse results and evidence limitations are retained above.
 
 ## Testing Summary
 
@@ -730,11 +730,11 @@ The following verification checklist is carried forward from FINAL01 #52 into FI
 | Manual functional and payment testing | Production Stripe scenarios, 12 desktop and eight mobile scenarios PASS |
 | HTML validation | PASS — 11 distinct pages; zero errors and warnings |
 | CSS validation | PASS — zero errors; one documented warning |
-| Responsive and browser compatibility | PASS — 375 px, 768 px; Chrome, Firefox and Safari (production Safari retest conditional) |
-| Accessibility | WAVE PASS — representative checks; keyboard navigation PASS — seven pages; BUG04 #63 corrected, local regression PASS |
+| Responsive and browser compatibility | PASS — 375 px, 768 px; Chrome, Firefox and Safari (production Safari retest passed) |
+| Accessibility | WAVE PASS — representative checks; keyboard navigation PASS — seven pages; BUG04 #63 corrected, local and production Safari regression PASS |
 | Lighthouse | 12 production audits recorded |
-| Security | Production v44 checks passed; actual session cookie inspection pending |
-| S3 storage | Representative logo, font and product media delivery PASS |
-| Final deployment | v44 commit match PASS; final submission release pending |
+| Security | Production v44 checks and actual session cookie inspection passed |
+| S3 storage | Representative logo, font, CSS, JavaScript and product media delivery PASS |
+| Final deployment | v48 commit match PASS; web dyno up |
 
-**Overall status:** Core development testing is complete; final production QA and submission verification remain outstanding.
+**Overall status:** Completed — recorded development and representative production QA are complete. The project is ready for assessment submission. Evidence limitations remain documented; the final grade is subject to assessor judgement.

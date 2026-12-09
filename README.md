@@ -2,7 +2,7 @@
 
 ![KiteSurf Store responsive website mockup](assets/readme/images/responsive-mockup.webp)
 
-**Project Status:** Implementation complete
+**Project Status:** Completed — ready for assessment submission
 
 **Live Website:** https://kitesurf-store-0b61f643c595.herokuapp.com/
 
@@ -442,7 +442,7 @@ These features may be considered for future development.
 
 ### Development Tracking
 
-The [GitHub issue tracker](https://github.com/ShvetsViktor/kitesurf-store/issues) records acceptance criteria, implementation, testing and closure. Development followed TDD where practical. FEAT01–FEAT04 delivered the bag, accounts, checkout and order history. ENH01–ENH03 refined the gallery, homepage and catalogue. FINAL01 #52, FINAL02 and US17 are closed; three optional stories remain deferred.
+The [GitHub issue tracker](https://github.com/ShvetsViktor/kitesurf-store/issues) records acceptance criteria, implementation, testing and closure. Development followed TDD where practical. FEAT01–FEAT04 delivered the bag, accounts, checkout and order history. ENH01–ENH03 refined the gallery, homepage and catalogue. FINAL01 #52 and FINAL02 document completed final verification. US17 and BUG04 #63 are completed; three optional stories remain deferred.
 
 ## Five Planes of UX
 
@@ -1018,7 +1018,7 @@ Account deletion removes the Django user, associated customer profile and saved 
 | [#56](https://github.com/ShvetsViktor/kitesurf-store/issues/56) | BUG01 — Prevent Duplicate Checkout Submissions | Form allowed repeated submissions during payment processing. | Submission guard, disabled payment button, processing feedback and matching Stripe session reuse. | Closed |
 | [#57](https://github.com/ShvetsViktor/kitesurf-store/issues/57) | BUG02 — Prevent Product Gallery Layout Shift | Main image container changed dimensions with image aspect ratio. | Consistent aspect ratio, `object-fit: contain` and standardised thumbnails. | Closed |
 | [#58](https://github.com/ShvetsViktor/kitesurf-store/issues/58) | BUG03 — Restore Checkout Details After Payment Cancellation | Checkout GET used default account details instead of the previous pending order. | Restore session-associated order details for guest and registered customers while retaining saved address selection. | Closed |
-| [#63](https://github.com/ShvetsViktor/kitesurf-store/issues/63) | BUG04 — Keyboard focus lost after adding a product to the shopping bag in Safari | Temporarily disabling the focused Add to Bag button during an asynchronous request caused focus loss. | Preserve and restore focus when the button remains enabled; targeted browser regression passed. | Resolved |
+| [#63](https://github.com/ShvetsViktor/kitesurf-store/issues/63) | BUG04 — Keyboard focus lost after adding a product to the shopping bag in Safari | Temporarily disabling the focused Add to Bag button during an asynchronous request caused focus loss. | Preserve and restore focus when the button remains enabled; targeted browser regression passed. | Closed |
 
 These issues record defects identified during development and final verification. Verification evidence is documented in the linked issues and [TESTING.md](TESTING.md).
 
@@ -1375,7 +1375,7 @@ On 8 December 2026, adding the two AWS configuration variables created Heroku re
 
 On 9 December 2026 at 15:48:17 UTC, release `v44` deployed PR #62 from `main`, matching Git commit `5c04506957d156da5b4f5b29405e774a9116f4b3`. Production security checks confirmed DEBUG disabled, HTTPS redirection, HSTS and secure cookie settings. All three Stripe Test Mode scenarios (success, decline and cancellation) passed. Representative S3 font delivery and cache headers were confirmed. Detailed evidence is recorded in [TESTING.md](TESTING.md).
 
-Subsequent accessibility corrections were deployed and retested. Representative S3 product media delivery was verified on 9 December 2026 (HTTP 200, WebP). The final submission release and commit match remain to be recorded.
+Accessibility corrections were deployed in v45 and v46. BUG04 was corrected in v47 (`c25738d0`) and verified in production Safari. On 9 December 2026 at 18:49:12 UTC, release v48 matched main commit `cf60ef14d35031dc47ace62416015cfd9568bc08`; the web dyno was up. Actual session cookie attributes and representative S3 CSS, JavaScript and WebP media delivery were verified. Detailed evidence and limitations are recorded in [TESTING.md](TESTING.md#production-release-verification). These release records are historical verification evidence, not a claim that v48 is the latest release.
 
 ## Known Limitations and Future Enhancements
 
