@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const button = form.querySelector('button[type="submit"]');
         const stock = Number(button.dataset.stock);
+        const hadFocus = document.activeElement === button;
 
         button.disabled = true;
 
@@ -47,6 +48,10 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             showNotification(error.message, "error");
             button.disabled = false;
+        } finally {
+            if (hadFocus && !button.disabled) {
+                button.focus();
+            }
         }
     });
 });

@@ -1018,8 +1018,9 @@ Account deletion removes the Django user, associated customer profile and saved 
 | [#56](https://github.com/ShvetsViktor/kitesurf-store/issues/56) | BUG01 — Prevent Duplicate Checkout Submissions | Form allowed repeated submissions during payment processing. | Submission guard, disabled payment button, processing feedback and matching Stripe session reuse. | Closed |
 | [#57](https://github.com/ShvetsViktor/kitesurf-store/issues/57) | BUG02 — Prevent Product Gallery Layout Shift | Main image container changed dimensions with image aspect ratio. | Consistent aspect ratio, `object-fit: contain` and standardised thumbnails. | Closed |
 | [#58](https://github.com/ShvetsViktor/kitesurf-store/issues/58) | BUG03 — Restore Checkout Details After Payment Cancellation | Checkout GET used default account details instead of the previous pending order. | Restore session-associated order details for guest and registered customers while retaining saved address selection. | Closed |
+| [#63](https://github.com/ShvetsViktor/kitesurf-store/issues/63) | BUG04 — Keyboard focus lost after adding a product to the shopping bag in Safari | Temporarily disabling the focused Add to Bag button during an asynchronous request caused focus loss. | Preserve and restore focus when the button remains enabled; targeted browser regression passed. | Resolved |
 
-These issues record defects resolved during development. Verification evidence is documented in the linked issues and [TESTING.md](TESTING.md).
+These issues record defects identified during development and final verification. Verification evidence is documented in the linked issues and [TESTING.md](TESTING.md).
 
 ## Technologies Used
 
@@ -1061,7 +1062,7 @@ The following files and directories are excluded from version control:
 
 Django's development mode is controlled by the `DEVELOPMENT` environment variable.
 
-The production environment does not define this variable, keeping Django debug mode disabled. Heroku release `v42` was checked on 8 December 2026 and returned `DEBUG: False`.
+The production environment does not define this variable, keeping Django debug mode disabled. Heroku release `v42` was checked on 8 December 2026 and returned `DEBUG: False`; this was reconfirmed on release `v44` on 9 December.
 
 ### Production Security Hardening — 8 December 2026
 
@@ -1371,6 +1372,10 @@ The deployed commit `962c7670` matched the verified repository commit, and the l
 Detailed release verification evidence is documented in [TESTING.md](TESTING.md#production-release-verification).
 
 On 8 December 2026, adding the two AWS configuration variables created Heroku release `v43` and restarted the application. This was a configuration-only release, not a deployment of the updated source code.
+
+On 9 December 2026 at 15:48:17 UTC, release `v44` deployed PR #62 from `main`, matching Git commit `5c04506957d156da5b4f5b29405e774a9116f4b3`. Production security checks confirmed DEBUG disabled, HTTPS redirection, HSTS and secure cookie settings. All three Stripe Test Mode scenarios (success, decline and cancellation) passed. Representative S3 font delivery and cache headers were confirmed. Detailed evidence is recorded in [TESTING.md](TESTING.md).
+
+Subsequent accessibility corrections were deployed and retested. The final submission release and commit match remain to be recorded.
 
 ## Known Limitations and Future Enhancements
 

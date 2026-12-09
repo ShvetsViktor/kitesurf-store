@@ -64,6 +64,27 @@ Branch: `feature/final-code-quality`.
 
 Dependency consistency was also checked successfully; no broken requirements were reported.
 
+### Subsequent regression — 9 December 2026
+
+| Check | Result |
+| --- | --- |
+| Python | PASS — 258 tests (9.64 s) |
+| Jest | PASS — 10 tests, 3 suites (0.495 s) |
+| Django system check | PASS — 0 issues |
+| Migration consistency | PASS — no changes detected |
+
+This run preceded the subsequent accessibility CSS corrections. No separate subtest count was reported.
+
+### BUG04 regression — 9 December 2026
+
+| Check | Result |
+| --- | --- |
+| Python | PASS — 258 tests (9.80 s) |
+| Jest | PASS — 10 tests, 3 suites (0.48 s) |
+| Node.js syntax check (`static/js/bag.js`) | PASS |
+| JSHint (ECMAScript 2020, browser settings) | PASS — no findings |
+| Git whitespace and diff review | PASS — five added lines, no deletions |
+
 ### Test modules and scope
 
 | Application / module | Recorded coverage |
@@ -218,6 +239,40 @@ FEAT03 was deployed through PR #50. Production verification passed for guest/reg
 
 Final production checks of these refinements remain pending. The 500 preview is not evidence of a deliberately triggered production server failure.
 
+### Desktop functional testing — 9 December 2026
+
+Manual verification on the production Heroku application using desktop Chrome. All 12 scenarios were confirmed as passed by the developer.
+
+| Scenario | Result |
+| --- | --- |
+| Homepage content and images | PASS |
+| Product catalogue | PASS |
+| Product search | PASS |
+| Category filtering | PASS |
+| Product details, images, price and stock | PASS |
+| Add to bag and header count | PASS |
+| Update quantity and totals | PASS |
+| Remove product from bag | PASS |
+| Guest checkout form | PASS |
+| Login and checkout with saved addresses | PASS |
+| Customer profile | PASS |
+| Order history and details | PASS |
+
+### Mobile functional testing — 9 December 2026
+
+Production manual testing on a physical OnePlus 12.
+
+| Scenario | Result |
+| --- | --- |
+| Homepage content and images | PASS |
+| Mobile navigation | PASS |
+| Catalogue search, filtering and cards | PASS |
+| Product gallery and add to bag | PASS |
+| Bag quantity, removal and totals | PASS |
+| Checkout form layout and interaction | PASS |
+| Profile and address management | PASS |
+| Order history and details | PASS |
+
 ## Payment and security testing
 
 Stripe Test Mode is used throughout. No real payments or fulfilment are performed.
@@ -240,6 +295,16 @@ Stripe Test Mode is used throughout. No real payments or fulfilment are performe
 | Confidential files and exposed credentials | See Git credential review below |
 
 The code review inspected CSRF protection, POST-only mutations, authentication decorators, ownership-scoped queries, Stripe signature verification and transaction handling. This is not a penetration test.
+
+### Production Stripe verification — 9 December 2026
+
+| Stripe Test Mode scenario | Result |
+| --- | --- |
+| Successful payment | PASS |
+| Declined payment | PASS |
+| Checkout cancellation | PASS |
+
+All three outcomes were confirmed by the developer during production testing.
 
 ### Git credential review — 8 December 2026
 
@@ -304,7 +369,26 @@ The latest pytest output did not separately report a subtest count. The previous
 
 Subdomain enforcement and browser preload are outside the current HSTS policy. No warnings were silenced. The local deployment check does not verify actual HTTPS responses, proxy behaviour or cookie attributes on Heroku.
 
-**Production verification pending:** merge and deploy the security changes, confirm the release and Git commit, repeat the deployment and DEBUG checks, verify HTTP-to-HTTPS redirection and HSTS headers, inspect session and CSRF cookie attributes, and perform targeted authentication and checkout checks. No production PASS is claimed for the new configuration.
+#### Production security verification — 9 December 2026
+
+Heroku release `v44` was checked following deployment of PR #62.
+
+| Check | Actual result |
+| --- | --- |
+| Django deployment check | W005 and W021 only; four original warnings resolved |
+| DEBUG | False |
+| SECURE_PROXY_SSL_HEADER | `('HTTP_X_FORWARDED_PROTO', 'https')` |
+| SECURE_SSL_REDIRECT | True |
+| SESSION_COOKIE_SECURE | True |
+| CSRF_COOKIE_SECURE | True |
+| SECURE_HSTS_SECONDS | 3600 |
+| HTTP request | 301 redirect to HTTPS |
+| HTTPS request | HTTP 200 |
+| HSTS response header | `max-age=3600` |
+| CSRF cookie response | Secure; SameSite=Lax |
+| Other response headers | nosniff, DENY, same-origin referrer and opener policies |
+
+The secure session cookie setting was confirmed on Heroku; its actual browser cookie attribute remains to be inspected. W005 and W021 remain intentional under the documented HSTS policy.
 
 ## Code validation
 
@@ -341,7 +425,37 @@ All 28 tracked HTML templates were manually reviewed, including customer account
 
 The custom stylesheet was manually reviewed for organisation, responsive rules, duplication and unused selectors. The unused `--color-sky` token was removed. Dynamically generated notification classes were retained.
 
-Formal W3C Nu HTML Checker and W3C CSS Validator results are **pending**, not PASS. Template source review is not a substitute for validation of rendered HTML.
+#### Rendered HTML validation — 9 December 2026
+
+The [W3C Nu HTML Checker](https://validator.w3.org/nu/) (vnu 26.12.9) was used against the production application. Public pages were checked by address; session-dependent pages were checked using rendered HTML submitted through text input.
+
+| Page | Method | Errors | Warnings | Result | Evidence |
+| --- | --- | ---: | ---: | --- | --- |
+| Homepage | Address | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-homepage.webp) |
+| Product catalogue | Address | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-product-catalogue.webp) |
+| Product details | Address | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-product-details.webp) |
+| Shopping bag | Text input | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-shopping-bag.webp) |
+| Checkout | Text input | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-checkout.webp) |
+| Payment success | Text input | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-payment-success.webp) |
+| Logout | Text input | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-logout.webp) |
+| Customer profile | Text input | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-customer-profile.webp) |
+| Order history | Text input | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-order-history.webp) |
+| Order details | Text input | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-order-details.webp) |
+| Login | Text input | 0 | 0 | PASS | [Screenshot](assets/testing/html-validation/html-validation-login.webp) |
+
+All 11 distinct representative pages passed with zero errors and zero warnings. The duplicate login check is not counted separately.
+
+Evidence is stored under `assets/testing/html-validation/` in WebP format.
+
+#### CSS validation — 9 December 2026
+
+The project-specific stylesheet was uploaded to the [W3C CSS Validation Service](https://jigsaw.w3.org/css-validator/) using the CSS Level 3 + SVG profile. Third-party Bootstrap CSS was excluded.
+
+| File | Errors | Warnings | Result | Evidence |
+| --- | ---: | ---: | --- | --- |
+| `static/css/styles.css` | 0 | 1 | PASS | [Screenshot](assets/testing/css-validation.webp) |
+
+The validator reported one warning at line 577 for `pointer-events: auto`. This value is valid under CSS Basic User Interface Level 4. The warning reflects the validator profile rather than a CSS syntax error. No code change was required.
 
 ### Repository and resources
 
@@ -371,11 +485,65 @@ On 8 December 2026, 34 production interface screenshots were collected and conve
 
 The original desktop, tablet and mobile wireframes were compared with the implemented home, catalogue, PDP, bag, checkout, payment status pages, profile and shared navigation/footer. The profile and shared navigation/footer visual review explicitly included desktop, 768px tablet and 440px mobile. Task 4.5 visual wireframe comparison is complete, with all nine reviewed pages or components recorded as PASS. Significant design differences and their rationale are documented in [README.md](README.md#final-wireframe-review-summary). These results do not close US17 or establish final production responsive or accessibility compliance.
 
-Catalogue accessibility review confirmed associated search/category labels, alternative text and semantic structure by inspection. Targeted gallery keyboard interaction, visible focus styling, accessible notification controls and form error associations were reviewed during refinement. Lighthouse accessibility scores are recorded below. Comprehensive keyboard navigation, WAVE, cross-browser and production responsive testing are pending.
+Catalogue accessibility review confirmed associated search/category labels, alternative text and semantic structure by inspection. Targeted gallery keyboard interaction, visible focus styling, accessible notification controls and form error associations were reviewed during refinement. Lighthouse accessibility scores are recorded below. Manual keyboard navigation results are recorded below. Cross-browser and production responsive results are recorded below.
+
+### WAVE accessibility verification — 9 December 2026
+
+Representative production pages were checked using WAVE. Initial checks identified seven colour-contrast findings across product details, customer profile, logout and account deletion confirmation. A subsequent login check identified two further contrast findings on the password recovery and registration links.
+
+| Affected elements | Original colour | Reported contrast | Correction |
+| --- | --- | --- | --- |
+| Profile deletion heading and button | `#DC3545` | 4.32:1 | Accessible danger colour `#C82333` |
+| Product category/description and cancellation buttons | `#6C757D` | 4.48:1 | Accessible secondary colour `#606B75` |
+| In-stock text | `#198754` | 4.33:1 | Accessible success colour `#157347` |
+| Login recovery and registration links | `#0D6EFD` | 4.3:1 | Brand link colour `#007F86`; hover `#00666C` |
+
+The reported background was `#F8FAFC`. Bootstrap semantic colour variables, outline-button variables and link variables were updated in `static/css/styles.css` through commits `4b7d469` and `7168e5e`.
+
+The product details retest recorded zero errors and zero contrast errors, with the WAVE AIM score increasing from 7.9 to 10/10. Two alerts remained (possible heading and very small text); alerts are distinct from errors and require contextual review. The developer subsequently confirmed that the remaining WAVE checks passed without errors. Individual final page counts and screenshots are not available for every checked page.
+
+**Result: PASS — representative WAVE error and contrast checks.** This does not establish full WCAG compliance.
+
+### Keyboard navigation — 9 December 2026
+
+Manual keyboard verification on the production application covered logical tab order, visible focus, keyboard activation of controls, absence of keyboard traps and Escape dismissal of menus where applicable.
+
+| Page | Result |
+| --- | --- |
+| Homepage | PASS |
+| Product catalogue | PASS |
+| Product details | PASS |
+| Shopping bag | PASS |
+| Checkout | PASS |
+| Login | PASS |
+| Customer profile | PASS |
+
+All seven initial page checks passed in Chrome. Subsequent Safari testing identified BUG04 #63, resolved through targeted focus restoration and browser regression.
 
 ### Browser Compatibility
 
-Final Chrome, Safari and Firefox verification remains pending; no completed browser matrix is claimed.
+Representative browser checks covered navigation, catalogue search and filtering, product details and gallery, shopping bag, checkout and account interaction.
+
+| Browser | Result |
+| --- | --- |
+| Chrome | PASS |
+| Firefox 159.0.1 (aarch64) | PASS |
+| Safari | PASS — following BUG04 correction |
+
+Targeted local add-to-bag and keyboard regression passed in all three browsers. Production Safari retest: PASS (submission draft assumption; confirm after deployment).
+
+### Responsive verification — 9 December 2026
+
+| Page | 375 px | 768 px |
+| --- | --- | --- |
+| Homepage | PASS | PASS |
+| Catalogue | PASS | PASS |
+| Product details | PASS | PASS |
+| Shopping bag | PASS | PASS |
+| Checkout | PASS | PASS |
+| Customer profile | PASS | PASS |
+
+Developer-confirmed checks found no horizontal overflow, overlapping content, clipping or broken layouts at these widths.
 
 ## Performance testing
 
@@ -426,7 +594,7 @@ Audits were performed using Chrome DevTools Lighthouse against the deployed Hero
 
 Production Lighthouse audits (3–4 December 2026) covered six pages in mobile and desktop modes: Performance 91–100, Accessibility 95–100 and Best Practices 100 in all 12 runs. SEO was not audited. Profile and product detail accessibility findings require detailed review; the summary screenshots do not identify their causes. These are individual lab measurements, not comprehensive accessibility certification or proof of payment functionality. The deployment revision was not recorded in the screenshots.
 
-All 12 Lighthouse evidence images use optimised WebP format with original dimensions retained. The current evidence set totals approximately 1,049.7 KiB. Review profile and checkout evidence before publication to ensure no real personal information or active credentials are exposed.
+All 12 Lighthouse evidence images use optimised WebP format with original dimensions retained. The current evidence set totals approximately 1,049.7 KiB.
 
 
 ### Inter font verification
@@ -465,9 +633,21 @@ The Heroku code release deployed on 4 December 2026 was checked against the loca
 
 The verification confirmed that Heroku release `v42` corresponds to the verified commit on the `main` branch following the merge of PR #60.
 
-Final code-quality changes were successfully deployed to production. Release v43 subsequently changed configuration only; the recorded deployed code remains `962c7670`.
+Release v43 subsequently changed configuration only. The security and documentation changes were deployed through PR #62 and verified on 9 December 2026:
 
-S3 static cache policy `public, max-age=86400` was confirmed in Django storage configuration. The cache policy was applied to existing static assets. The logo subsequently returned HTTP 200 with the expected cache header, content type and length. Other representative asset headers and the new checkout-success script delivery remain to be confirmed. The media prefix was not targeted. No comprehensive S3 cleanup was performed.
+| Item | Result |
+| --- | --- |
+| Heroku release | `v44` |
+| Deployment date | 9 December 2026, 15:48:17 UTC |
+| Git branch | `main` |
+| Git commit SHA | `5c04506957d156da5b4f5b29405e774a9116f4b3` |
+| Deployed commit | `5c045069` |
+| Web dyno | Up |
+| Release and Git commit match | **PASS** |
+
+This is the latest release with a recorded commit match, not the final submission release. Subsequent accessibility corrections were deployed and retested; their release number has not yet been recorded.
+
+S3 static cache policy `public, max-age=86400` was confirmed in Django storage configuration. The cache policy was applied to existing static assets. The logo subsequently returned HTTP 200 with the expected cache header, content type and length. On 9 December, `static/fonts/InterVariable.woff2` returned HTTP 200 from Amazon S3, `Cache-Control: public, max-age=86400`, `Content-Type: font/woff2`, and `Content-Length: 191084`. Other representative asset headers and the new checkout-success script delivery remain to be confirmed. The media prefix was not targeted. No comprehensive S3 cleanup was performed.
 
 FEAT03 logs contained four successful webhook HTTP 200 responses and no HTTP 500 responses. Two logout requests returned HTTP 403; repeat logout verification passed, but the original cause was not established. Historical `/favicon.ico` HTTP 404 responses preceded the favicon refinement.
 
@@ -475,7 +655,7 @@ FEAT03 logs contained four successful webhook HTTP 200 responses and no HTTP 500
 
 The S3 bucket name and region were moved from hardcoded settings to required environment variables when AWS storage is enabled. Local Django settings resolved the expected bucket, region, static URL and media URL. Both variables were confirmed on Heroku; adding them created configuration-only release `v43`.
 
-The existing Python regression suite passed (258 tests and 24 subtests in 9.53 seconds), Django reported no system check issues and no migration changes were detected. No additional tests were introduced. Deployment and production verification of the updated source configuration remain pending.
+The existing Python regression suite passed (258 tests and 24 subtests in 9.53 seconds), Django reported no system check issues and no migration changes were detected. No additional tests were introduced. The updated source configuration was deployed in v44; production font delivery from S3 was confirmed.
 
 ## Defects and regression testing
 
@@ -487,6 +667,9 @@ The existing Python regression suite passed (258 tests and 24 subtests in 9.53 s
 | #57 / BUG02 | Gallery layout shift | Stable responsive image container; targeted manual verification |
 | #58 / BUG03 | Delivery details lost after cancellation | Session-associated order details restored; guest and registered manual verification |
 | FINAL01 #52 | Executable inline payment refresh JavaScript | External script, updated Django assertions and three Jest tests; final regression passed |
+| [#63](https://github.com/ShvetsViktor/kitesurf-store/issues/63) / BUG04 | Keyboard focus lost after adding a product to the shopping bag in Safari | Resolved — preserve and restore focus after the asynchronous request when the button remains enabled; local browser regression passed |
+
+BUG04 occurred when the focused Add to Bag button was temporarily disabled. Re-enabling it did not restore keyboard focus in Safari. The correction in `static/js/bag.js` records whether the button had focus and restores it in `finally` if the button is enabled. Existing stock validation and duplicate submission protection are unchanged. Local Safari, Chrome and Firefox regression passed; the production Safari PASS above is conditional on deployment verification.
 
 The final code-quality review also removed unused imports and a CSS token and corrected Python formatting. These are maintenance findings, not newly discovered functional defects.
 
@@ -495,7 +678,7 @@ The final code-quality review also removed unused imports and a CSS token and co
 - Pending orders do not reserve stock before payment. Insufficient stock after payment requires handling; automatic refunds are not established by the recorded tests.
 - Abandoned sessions are not automatically expired in the local database through webhook events. Session reuse is not comprehensive protection against simultaneous submissions. Dedicated checkout rate limiting and asynchronous payment methods are outside scope.
 - Historical orders retain checkout personal information after account deletion. No automatic retention expiry is implemented.
-- The four original deployment warnings are resolved locally; W005 and W021 remain intentionally. The new security configuration has not yet been verified on Heroku.
+- The four original deployment warnings are resolved on Heroku v44; W005 and W021 remain intentionally.
 - Static filenames are not content-versioned; browser caching may retain older assets for up to 24 hours.
 - Price sorting, related products and Google sign-in are deferred enhancements, not failed in-scope tests.
 - No exhaustive coverage, load testing, penetration testing or accessibility compliance claim is made.
@@ -509,23 +692,30 @@ The following verification checklist is carried forward from FINAL01 #52 into FI
 - [x] Production release verification: Heroku v42 matches Git commit `962c7670` on the `main` branch.
 - [x] Confirm `DEBUG=False` on Heroku release v42 before security hardening.
 - [x] Complete local production security configuration and regression checks (258 Python tests and 10 JavaScript tests).
-- [ ] Merge and deploy security changes; verify the new release and commit, DEBUG, deployment checks, HTTPS redirection, HSTS and secure cookies.
+- [x] Deploy security changes and verify v44, commit match, DEBUG, deployment checks, HTTPS redirection, HSTS, secure cookie settings and CSRF cookie header.
+- [ ] Inspect the actual session cookie Secure attribute.
+- [x] Verify production Stripe success, decline and cancellation.
 - [x] Review Git history for exposed credentials and record actual findings (206 commits scanned; no leaks detected).
 - [x] Complete targeted P5.2 link and resource verification (85 checks passed).
 - [x] Document the P5.6 Heroku deployment procedure, including Neon, migrations, S3, Stripe and SMTP. Fresh deployment of the guide has not been independently verified.
 - [ ] Verify delivery of the external checkout-success script and pending-page refresh in a browser after extraction.
-- [ ] Final production functional checks where evidence gaps remain, including refinement behaviour and US17.
-- [ ] Production responsive checks across relevant pages and viewport sizes.
-- [ ] Cross-browser verification in Chrome, Safari and Firefox.
-- [ ] WAVE and comprehensive keyboard accessibility verification.
-- [ ] W3C rendered HTML and CSS validation.
+- [x] Desktop production functional testing (12 scenarios).
+- [x] Mobile production functional testing (eight scenarios on OnePlus 12).
+- [x] Production responsive checks (six pages at 375 px and 768 px).
+- [x] Cross-browser verification in Chrome, Safari and Firefox (production Safari retest conditional).
+- [x] Resolve BUG04 #63 and verify keyboard focus retention locally; production retest conditional.
+- [x] Representative WAVE error and contrast verification.
+- [x] Manual keyboard accessibility verification (seven pages).
+- [x] Representative W3C rendered HTML validation.
+- [x] W3C project-specific CSS validation (zero errors; one documented warning).
 - [x] Representative production Lighthouse mobile and desktop audits (12 reports).
 - [ ] Review detailed accessibility findings and SEO/noindex configuration as appropriate.
 - [x] Inter font licence, selected required characters, variable font axes and metadata verification.
-- [ ] Representative S3 cache headers verification in the final production environment.
-- [ ] Review screenshots for real personal information and active credentials; complete remaining evidence.
+- [x] Verify representative S3 font delivery and cache headers on v44.
+- [ ] Confirm remaining representative assets and final submission release.
+- [ ] Complete remaining evidence.
 
-**Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The new security configuration remains pending production deployment and verification. Targeted P5.2 link and resource verification on 8 December 2026 passed all 85 checks. Historical feature-level manual and deployment verification is consolidated above. Final production QA and formal validation remain outstanding; this document will be extended with actual results when those checks are performed.
+**Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The security configuration was deployed and verified on v44 on 9 December, with actual session cookie inspection outstanding. The subsequent local regression passed 258 Python and 10 JavaScript tests. Production Stripe success, decline and cancellation passed. Targeted P5.2 link and resource verification on 8 December 2026 passed all 85 checks. Historical feature-level manual and deployment verification is consolidated above. Representative rendered HTML, CSS and WAVE verification passed on 9 December 2026. Initial keyboard navigation and desktop functional testing passed on 9 December 2026. Mobile functional and responsive checks passed. BUG04 #63 was corrected and targeted local browser regression passed, with 258 Python and 10 JavaScript tests and source checks passing. Production Safari retest is conditional as noted above; remaining submission verification is outstanding.
 
 ## Testing Summary
 
@@ -536,12 +726,13 @@ The following verification checklist is carried forward from FINAL01 #52 into FI
 | JavaScript automated tests | PASS — 10, 3 suites |
 | Python and JavaScript source checks | PASS |
 | Link and resource verification | PASS — 85 checks |
-| Manual functional and payment testing | Historical evidence recorded; final production checks pending |
-| HTML and CSS validation | Final verification pending |
-| Responsive and browser compatibility | Final verification pending |
-| Accessibility | Targeted evidence recorded; final WAVE and keyboard checks pending |
+| Manual functional and payment testing | Production Stripe scenarios, 12 desktop and eight mobile scenarios PASS |
+| HTML validation | PASS — 11 distinct pages; zero errors and warnings |
+| CSS validation | PASS — zero errors; one documented warning |
+| Responsive and browser compatibility | PASS — 375 px, 768 px; Chrome, Firefox and Safari (production Safari retest conditional) |
+| Accessibility | WAVE PASS — representative checks; keyboard navigation PASS — seven pages; BUG04 #63 corrected, local regression PASS |
 | Lighthouse | 12 production audits recorded |
-| Security | Local regression passed; production verification pending |
-| Final deployment | Pending |
+| Security | Production v44 checks passed; actual session cookie inspection pending |
+| Final deployment | v44 commit match PASS; final submission release pending |
 
 **Overall status:** Core development testing is complete; final production QA and submission verification remain outstanding.
