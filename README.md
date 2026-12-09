@@ -1375,7 +1375,7 @@ On 8 December 2026, adding the two AWS configuration variables created Heroku re
 
 On 9 December 2026 at 15:48:17 UTC, release `v44` deployed PR #62 from `main`, matching Git commit `5c04506957d156da5b4f5b29405e774a9116f4b3`. Production security checks confirmed DEBUG disabled, HTTPS redirection, HSTS and secure cookie settings. All three Stripe Test Mode scenarios (success, decline and cancellation) passed. Representative S3 font delivery and cache headers were confirmed. Detailed evidence is recorded in [TESTING.md](TESTING.md).
 
-Subsequent accessibility corrections were deployed and retested. The final submission release and commit match remain to be recorded.
+Subsequent accessibility corrections were deployed and retested. Representative S3 product media delivery was verified on 9 December 2026 (HTTP 200, WebP). The final submission release and commit match remain to be recorded.
 
 ## Known Limitations and Future Enhancements
 

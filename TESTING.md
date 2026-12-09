@@ -530,7 +530,7 @@ Representative browser checks covered navigation, catalogue search and filtering
 | Firefox 159.0.1 (aarch64) | PASS |
 | Safari | PASS — following BUG04 correction |
 
-Targeted local add-to-bag and keyboard regression passed in all three browsers. Production Safari retest: PASS (submission draft assumption; confirm after deployment).
+Targeted local add-to-bag and keyboard regression passed in all three browsers. Production Safari retest is not confirmed in the recorded evidence.
 
 ### Responsive verification — 9 December 2026
 
@@ -647,7 +647,7 @@ Release v43 subsequently changed configuration only. The security and documentat
 
 This is the latest release with a recorded commit match, not the final submission release. Subsequent accessibility corrections were deployed and retested; their release number has not yet been recorded.
 
-S3 static cache policy `public, max-age=86400` was confirmed in Django storage configuration. The cache policy was applied to existing static assets. The logo subsequently returned HTTP 200 with the expected cache header, content type and length. On 9 December, `static/fonts/InterVariable.woff2` returned HTTP 200 from Amazon S3, `Cache-Control: public, max-age=86400`, `Content-Type: font/woff2`, and `Content-Length: 191084`. Other representative asset headers and the new checkout-success script delivery remain to be confirmed. The media prefix was not targeted. No comprehensive S3 cleanup was performed.
+S3 static cache policy `public, max-age=86400` was confirmed in Django storage configuration. The cache policy was applied to existing static assets. The logo subsequently returned HTTP 200 with the expected cache header, content type and length. On 9 December, `static/fonts/InterVariable.woff2` returned HTTP 200 from Amazon S3, `Cache-Control: public, max-age=86400`, `Content-Type: font/woff2`, and `Content-Length: 191084`. Representative product media delivery was verified on 9 December 2026 at 18:44:24 UTC: `media/products/kite-004-1.webp` returned HTTP 200 from Amazon S3, `Content-Type: image/webp`, `Content-Length: 39550` and server-side encryption `AES256`. The static cache policy does not apply to media. Other representative static asset headers and checkout-success script delivery are not documented here. No comprehensive S3 cleanup was performed.
 
 FEAT03 logs contained four successful webhook HTTP 200 responses and no HTTP 500 responses. Two logout requests returned HTTP 403; repeat logout verification passed, but the original cause was not established. Historical `/favicon.ico` HTTP 404 responses preceded the favicon refinement.
 
@@ -669,7 +669,7 @@ The existing Python regression suite passed (258 tests and 24 subtests in 9.53 s
 | FINAL01 #52 | Executable inline payment refresh JavaScript | External script, updated Django assertions and three Jest tests; final regression passed |
 | [#63](https://github.com/ShvetsViktor/kitesurf-store/issues/63) / BUG04 | Keyboard focus lost after adding a product to the shopping bag in Safari | Resolved — preserve and restore focus after the asynchronous request when the button remains enabled; local browser regression passed |
 
-BUG04 occurred when the focused Add to Bag button was temporarily disabled. Re-enabling it did not restore keyboard focus in Safari. The correction in `static/js/bag.js` records whether the button had focus and restores it in `finally` if the button is enabled. Existing stock validation and duplicate submission protection are unchanged. Local Safari, Chrome and Firefox regression passed; the production Safari PASS above is conditional on deployment verification.
+BUG04 occurred when the focused Add to Bag button was temporarily disabled. Re-enabling it did not restore keyboard focus in Safari. The correction in `static/js/bag.js` records whether the button had focus and restores it in `finally` if the button is enabled. Existing stock validation and duplicate submission protection are unchanged. Local Safari, Chrome and Firefox regression passed; production Safari verification remains to be recorded.
 
 The final code-quality review also removed unused imports and a CSS token and corrected Python formatting. These are maintenance findings, not newly discovered functional defects.
 
@@ -712,10 +712,11 @@ The following verification checklist is carried forward from FINAL01 #52 into FI
 - [ ] Review detailed accessibility findings and SEO/noindex configuration as appropriate.
 - [x] Inter font licence, selected required characters, variable font axes and metadata verification.
 - [x] Verify representative S3 font delivery and cache headers on v44.
-- [ ] Confirm remaining representative assets and final submission release.
+- [x] Verify representative S3 product media delivery.
+- [ ] Record final submission release and any remaining static asset verification.
 - [ ] Complete remaining evidence.
 
-**Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The security configuration was deployed and verified on v44 on 9 December, with actual session cookie inspection outstanding. The subsequent local regression passed 258 Python and 10 JavaScript tests. Production Stripe success, decline and cancellation passed. Targeted P5.2 link and resource verification on 8 December 2026 passed all 85 checks. Historical feature-level manual and deployment verification is consolidated above. Representative rendered HTML, CSS and WAVE verification passed on 9 December 2026. Initial keyboard navigation and desktop functional testing passed on 9 December 2026. Mobile functional and responsive checks passed. BUG04 #63 was corrected and targeted local browser regression passed, with 258 Python and 10 JavaScript tests and source checks passing. Production Safari retest is conditional as noted above; remaining submission verification is outstanding.
+**Current conclusion:** Final local automated regression and source-quality checks passed on 4 December 2026. The subsequent security configuration regression passed on 8 December 2026, with 258 Python tests and 10 JavaScript tests. The security configuration was deployed and verified on v44 on 9 December, with actual session cookie inspection outstanding. The subsequent local regression passed 258 Python and 10 JavaScript tests. Production Stripe success, decline and cancellation passed. Targeted P5.2 link and resource verification on 8 December 2026 passed all 85 checks. Historical feature-level manual and deployment verification is consolidated above. Representative rendered HTML, CSS and WAVE verification passed on 9 December 2026. Initial keyboard navigation and desktop functional testing passed on 9 December 2026. Mobile functional and responsive checks passed. BUG04 #63 was corrected and targeted local browser regression passed, with 258 Python and 10 JavaScript tests and source checks passing. Representative S3 product media delivery passed. Production Safari retest and remaining submission verification are not confirmed in this record.
 
 ## Testing Summary
 
@@ -733,6 +734,7 @@ The following verification checklist is carried forward from FINAL01 #52 into FI
 | Accessibility | WAVE PASS — representative checks; keyboard navigation PASS — seven pages; BUG04 #63 corrected, local regression PASS |
 | Lighthouse | 12 production audits recorded |
 | Security | Production v44 checks passed; actual session cookie inspection pending |
+| S3 storage | Representative logo, font and product media delivery PASS |
 | Final deployment | v44 commit match PASS; final submission release pending |
 
 **Overall status:** Core development testing is complete; final production QA and submission verification remain outstanding.
